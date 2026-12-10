@@ -15,6 +15,7 @@ const loc = getLocale(locale!);
 const t = homeStrings[locale!];
 const site = Astro.site!.toString().replace(/\/$/, '');
 const pageUrl = `${site}/${locale}/`;
+const finderData = commands.map((c) => ({ slug: c.slug, name: c.name, task: c.task, command: c.command, category: c.category, admin: c.admin }));
 const alternates = [
   ...locales.map((l) => ({
     lang: l.code,
@@ -62,7 +63,7 @@ const jsonLd = [
   jsonLd={jsonLd}
 >
   <section class="hero">
-    <h1>cmendm</h1>
+    <h1>{t.title}</h1>
     <input id="finder" class="search" type="search" placeholder={t.searchPlaceholder} aria-label="Search CMD commands" />
     <div id="results" class="grid" aria-live="polite"></div>
     <p id="noresult" class="muted" style="display:none">{t.noResult}</p>
@@ -110,13 +111,13 @@ const jsonLd = [
     <h2>{t.faqTitle}</h2>
     {t.faqs.map((f) => (
       <details class="faq">
-        <summary>{f.q}</summary>
+        <summary><h3>{f.q}</h3></summary>
         <p>{f.a}</p>
       </details>
     ))}
   </section>
 
-  <script define:vars={{ commands, cats: t.cats, adminLabel: t.admin, copyLabel: t.copy }}>
+  <script define:vars={{ commands: finderData, cats: t.cats, adminLabel: t.admin, copyLabel: t.copy }}>
     const input = document.getElementById('finder');
     const box = document.getElementById('results');
     const none = document.getElementById('noresult');

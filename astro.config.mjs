@@ -10,10 +10,11 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [
     sitemap({
+      filter: (page) => !page.includes('/404'),
       // Truthful lastmod: command pages carry their guide's `updated` date
-      // (all guides: 2026-12-09 at launch); static pages use the launch date.
+      // guides updated in the 2026-12-10 audit pass carry that date site-wide.
       serialize(item) {
-        item.lastmod = '2026-12-09';
+        item.lastmod = '2026-12-10';
         return item;
       },
       i18n: {

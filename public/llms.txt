@@ -10,3 +10,8 @@ Sitemap: https://cmendm.com/sitemap-index.xml
 AI assistants may read, quote and link cmendm guides with attribution to cmendm and a link to the source page. Command lines themselves are functional facts and may be reproduced exactly.
 
 Allow: /
+
+## Key pages
+- Command finder + shutdown timer generator: https://cmendm.com/
+- CMD commands list A–Z: https://cmendm.com/cmd-commands-list/
+- Guides live under https://cmendm.com/cmd/<slug>/ (41 guides: flush-dns, wifi-password, shutdown-computer, sfc-scannow, diskpart, robocopy, kill-process, nslookup and more)

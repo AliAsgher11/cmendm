@@ -24,11 +24,12 @@ const homeAlternates = [
   { lang: 'sv', href: `${site}/sv/` },
   { lang: 'x-default', href: `${site}/` },
 ];
+const finderData = commands.map((c) => ({ slug: c.slug, name: c.name, task: c.task, command: c.command, category: c.category, admin: c.admin }));
 const faqs = [
   { q: 'What is cmendm?', a: 'cmendm is a free Windows CMD command library. cmendm gives the exact command for a PC task — flush DNS, find a MAC address, restart on a timer, repair system files — with a copy button, a plain-language explanation, and step-by-step instructions.' },
-  { q: 'How does the cmendm command finder work?', a: 'Type the task in the search box, for example "battery" or "restart". The finder filters all 29 command guides in real time and shows the exact command with a copy button. Open a guide for the formula breakdown, the options chart, and the full steps.' },
+  { q: 'How does the cmendm command finder work?', a: 'Type the task in the search box, for example "battery" or "restart". The finder filters all 41 command guides in real time and shows the exact command with a copy button. Open a guide for the formula breakdown, the options chart, and the full steps.' },
   { q: 'Are the commands on cmendm safe to run?', a: 'Every command on cmendm is a built-in Windows command — no downloads and no third-party tools. Each guide marks the commands that need an administrator prompt and warns before any command that erases data, such as format.' },
-  { q: 'Do the commands work on Windows 11 and Windows 10?', a: 'Yes. All 29 guides use commands that ship with Windows 10 and Windows 11. A guide notes the rare exception, such as wmic, which Microsoft deprecated in Windows 11, and gives the modern replacement.' },
+  { q: 'Do the commands work on Windows 11 and Windows 10?', a: 'Yes. All 41 guides use commands that ship with Windows 10 and Windows 11. A guide notes the rare exception, such as wmic, which Microsoft deprecated in Windows 11, and gives the modern replacement.' },
   { q: 'Does cmendm cost anything?', a: 'No. cmendm is free. Every guide, the command finder, and the shutdown timer generator work without an account and without payment.' },
 ];
 const jsonLd = [
@@ -36,7 +37,7 @@ const jsonLd = [
     '@type': 'WebPage',
     '@id': `${site}/#webpage`,
     name: 'cmendm — Windows CMD Commands: Finder, Generators & Guides',
-    description: 'Find the exact Windows CMD command for any task: flush DNS, MAC address, serial number, shutdown timer, SFC scannow and 29 step-by-step command guides.',
+    description: 'Find the exact Windows CMD command for any task: flush DNS, MAC address, serial number, shutdown timer, SFC scannow and 41 step-by-step command guides.',
     url: `${site}/`,
     inLanguage: 'en',
     isPartOf: { '@id': `${site}/#website` },
@@ -61,14 +62,14 @@ const jsonLd = [
 ];
 ---
 <Base
-  title="cmendm — Windows CMD Commands, Generators & Guides"
-  description="Find the exact Windows CMD command for any task: flush DNS, MAC address, serial number, shutdown timer, SFC scannow and 29 step-by-step command guides."
+  title="cmendm — Windows CMD Commands & Command Finder"
+  description="Find the exact Windows CMD command for any task: flush DNS, MAC address, serial number, shutdown timer, SFC scannow and 41 step-by-step command guides."
   path="/"
   alternates={homeAlternates}
   jsonLd={jsonLd}
 >
   <section class="hero">
-    <h1>cmendm</h1>
+    <h1>cmendm — Windows CMD Commands &amp; Command Finder</h1>
     <input id="finder" class="search" type="search" placeholder="Type a task: flush dns, battery report, restart, serial number…" aria-label="Search CMD commands" />
     <div id="results" class="grid" aria-live="polite"></div>
     <p id="noresult" class="muted" style="display:none">No command matches that task yet. Try a shorter word, for example “dns”, “disk” or “password”.</p>
@@ -91,7 +92,7 @@ const jsonLd = [
 
   <section>
     <h2>How cmendm works</h2>
-    <p>cmendm works in 3 steps. First, search the task in plain words — the finder matches the task against 29 command guides and shows the exact command at once. Second, copy the command with the copy button and run the command in Command Prompt. Third, open the full guide when a task needs more: every guide explains how the command works, breaks the command into parts, charts every useful option, and lists the exact steps with warnings for administrator rights and data loss.</p>
+    <p>cmendm works in 3 steps. First, search the task in plain words — the finder matches the task against 41 command guides and shows the exact command at once. Second, copy the command with the copy button and run the command in Command Prompt. Third, open the full guide when a task needs more: every guide explains how the command works, breaks the command into parts, charts every useful option, and lists the exact steps with warnings for administrator rights and data loss.</p>
     <p>Every command on cmendm ships inside Windows. cmendm adds no downloads, no installers, and no scripts, so a command copied from cmendm runs the same on a home laptop, a work PC, and a server.</p>
   </section>
 
@@ -116,13 +117,13 @@ const jsonLd = [
     <h2>Frequently asked questions</h2>
     {faqs.map((f) => (
       <details class="faq">
-        <summary>{f.q}</summary>
+        <summary><h3>{f.q}</h3></summary>
         <p>{f.a}</p>
       </details>
     ))}
   </section>
 
-  <script define:vars={{ commands }}>
+  <script define:vars={{ commands: finderData }}>
     const input = document.getElementById('finder');
     const box = document.getElementById('results');
     const none = document.getElementById('noresult');

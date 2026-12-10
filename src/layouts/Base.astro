@@ -10,8 +10,9 @@ export interface Props {
   dir?: string;
   ogLocale?: string;
   alternates?: { lang: string; href: string }[];
+  robots?: string;
 }
-const { title, description, path, jsonLd = [], lang = 'en', dir = 'ltr', ogLocale = 'en_US', alternates = [] } = Astro.props;
+const { title, description, path, jsonLd = [], lang = 'en', dir = 'ltr', ogLocale = 'en_US', alternates = [], robots = 'index,follow' } = Astro.props;
 const site = Astro.site!.toString().replace(/\/$/, '');
 const canonical = `${site}${path}`;
 const org = {
@@ -46,8 +47,9 @@ const graph = {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
-    <meta name="robots" content="index,follow" />
-    <meta name="googlebot" content="index,follow" />
+    <meta name="robots" content={robots} />
+    <meta name="googlebot" content={robots} />
+    <meta name="theme-color" content="#0b1220" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/logo.svg" />
     <meta property="og:title" content={title} />
@@ -118,6 +120,7 @@ const graph = {
       ol.steps li, ul.clean li { margin: 6px 0; }
       details.faq { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 8px 0; }
       details.faq summary { cursor: pointer; font-weight: 600; }
+      details.faq summary h3 { display: inline; font-size: 1rem; margin: 0; }
       .badge-admin { color: #ffb84d; border-color: #5e4422; }
       footer.site { border-top: 1px solid var(--line); margin-top: 46px; padding: 28px 0 40px; color: var(--muted); font-size: .92rem; }
       footer.site .cols { display: flex; gap: 40px; flex-wrap: wrap; }
@@ -130,6 +133,13 @@ const graph = {
       .hero p.lead { font-size: 1.12rem; color: var(--muted); max-width: 720px; }
       input[type="range"] { width: 100%; accent-color: var(--accent); }
       .genout { font-size: 1.25rem; }
+      .warn { background: rgba(255,184,77,.08); border: 1px solid #5e4422; border-radius: var(--radius); padding: 14px 18px; margin: 14px 0; }
+      .warn b { color: #ffb84d; }
+      pre.sample { background: var(--code-bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: .92rem; color: var(--text); line-height: 1.5; }
+      .toc { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 18px; margin: 16px 0; }
+      .toc b { display: block; margin-bottom: 6px; }
+      .toc a { display: inline-block; margin: 2px 14px 2px 0; }
+      .quick { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; margin: 14px 0; }
       @media (max-width: 640px) { h1 { font-size: 1.65rem; } .copybtn { margin-left: 0; } }
     </style>
   </head>
@@ -142,7 +152,9 @@ const graph = {
           <a href="/cmd/shutdown-computer/">Shutdown Timer</a>
           <a href="/cmd/sfc-scannow/">SFC Scannow</a>
           <a href="/cmd/mac-address/">MAC Address</a>
-          <a href="/sitemap/">All Commands</a>
+          <a href="/cmd-commands-list/">All Commands</a>
+          <a href="/about-us/">About</a>
+          <a href="/contact-us/">Contact</a>
         </nav>
       </div>
     </header>
@@ -178,6 +190,7 @@ const graph = {
           <div>
             <b>Contact</b>
             <a href="mailto:contact@cmendm.com">contact@cmendm.com</a>
+            <a href="tel:+1555123456789">+1 (555) 123 456 789</a>
             <span>123 Market Street, Suite 400,<br />San Francisco, CA 94103, United States</span>
           </div>
         </div>

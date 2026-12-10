@@ -16,6 +16,15 @@ export interface Cmd {
   faqs: CmdFaq[];
   related: string[];
   updated: string;
+  seoTitle?: string;
+  h1?: string;
+  description?: string;
+  powershell?: { command: string; note: string };
+  sampleOutput?: string;
+  troubleshooting?: { issue: string; fix: string }[];
+  warning?: string;
+  guiAlternative?: string;
+  combinedNote?: string;
 }
 
 export const commands: Cmd[] = [
@@ -89,34 +98,43 @@ export const commands: Cmd[] = [
     slug: 'serial-number',
     name: 'Serial Number',
     task: 'Get the serial number of your PC or laptop from cmd',
-    command: 'wmic bios get serialnumber',
+    command: 'powershell -command "Get-CimInstance Win32_BIOS | Select-Object SerialNumber"',
     admin: false,
     category: 'System Info',
-    intro: 'The command to get a serial number is wmic bios get serialnumber. Command Prompt prints the manufacturer serial number stored in the BIOS/UEFI firmware — the same number printed on the sticker under a laptop.',
-    howItWorks: 'Manufacturers write the machine serial number into the firmware (BIOS or UEFI) during production. The wmic bios query asks Windows Management Instrumentation (WMI) to read the Win32_BIOS class and return only the SerialNumber property. Support teams, warranty checks, and asset registers use this number because the number identifies the exact physical machine.',
+    intro: 'The modern command to get a serial number is Get-CimInstance Win32_BIOS in PowerShell, and the same command runs from Command Prompt with the powershell -command wrapper shown above. Windows prints the manufacturer serial number stored in the BIOS/UEFI firmware — the same number printed on the sticker under a laptop. The old wmic bios get serialnumber command is retired: Microsoft removed WMIC from newer Windows 11 builds (24H2 and later), where wmic returns "not recognized".',
+    howItWorks: 'Manufacturers write the machine serial number into the firmware (BIOS or UEFI) during production. Get-CimInstance queries Windows Management Instrumentation (WMI) through CIM and reads the Win32_BIOS class, returning only the SerialNumber property. Support teams, warranty checks, and asset registers use this number because the number identifies the exact physical machine. On Windows 10 and older Windows 11 builds the legacy wmic bios get serialnumber command still works, but Microsoft deprecated WMIC and the PowerShell command is the supported replacement on Windows 11 and Windows 10.',
     parts: [
-      { token: 'wmic', meaning: 'Windows Management Instrumentation Command-line, the query tool for system data' },
-      { token: 'bios', meaning: 'The WMI class that holds firmware data for the machine' },
-      { token: 'get serialnumber', meaning: 'Returns only the SerialNumber property from the BIOS class' },
+      { token: 'powershell -command', meaning: 'Runs a PowerShell command from inside Command Prompt, so the guide works in both shells' },
+      { token: 'Get-CimInstance Win32_BIOS', meaning: 'Queries the WMI/CIM firmware class that holds BIOS/UEFI data for the machine' },
+      { token: '| Select-Object SerialNumber', meaning: 'Prints only the SerialNumber property instead of the full firmware record' },
     ],
     options: [
-      { option: 'wmic csproduct get name', does: 'Shows the exact model name of the computer' },
-      { option: 'wmic baseboard get serialnumber', does: 'Reads the motherboard serial number instead of the machine serial' },
-      { option: 'wmic diskdrive get serialnumber', does: 'Lists the serial number of each hard drive or SSD' },
+      { option: 'Get-CimInstance Win32_ComputerSystem | Select-Object Model', does: 'PowerShell: shows the exact model name of the computer' },
+      { option: 'Get-CimInstance Win32_BaseBoard | Select-Object SerialNumber', does: 'PowerShell: reads the motherboard serial number instead of the machine serial' },
+      { option: 'Get-CimInstance Win32_DiskDrive | Select-Object Model,SerialNumber', does: 'PowerShell: lists the serial number of each hard drive or SSD' },
+      { option: 'wmic bios get serialnumber', does: 'Legacy command for Windows 10 and older Windows 11 only — WMIC is removed on Windows 11 24H2 and later' },
     ],
     steps: [
-      'Open Command Prompt.',
-      'Type wmic bios get serialnumber and press Enter.',
+      'Open Command Prompt (Windows + R, type cmd, press Enter), or open Windows Terminal / PowerShell.',
+      'In Command Prompt, run: powershell -command "Get-CimInstance Win32_BIOS | Select-Object SerialNumber". In PowerShell, run only the part inside the quotes.',
       'Read the value printed under the "SerialNumber" heading.',
       'Use the value for warranty, support, or inventory records.',
     ],
     faqs: [
-      { q: 'What is the command to get a serial number in cmd?', a: 'The command to get a serial number in cmd is wmic bios get serialnumber. The command prints the manufacturer serial number stored in the firmware.' },
+      { q: 'What is the command to get a serial number in cmd?', a: 'From Command Prompt, run powershell -command "Get-CimInstance Win32_BIOS | Select-Object SerialNumber". The command prints the manufacturer serial number stored in the firmware. The older wmic bios get serialnumber command only works on Windows 10 and older Windows 11 builds.' },
+      { q: 'Why does wmic say "not recognized" on Windows 11?', a: 'Microsoft deprecated the WMIC tool and removed wmic from newer Windows 11 builds (24H2 and later) and Windows Server 2025, so the command returns "not recognized as an internal or external command". The supported replacement is the PowerShell Get-CimInstance command in this guide.' },
       { q: 'Why does the command show "To be filled by O.E.M."?', a: 'The command shows "To be filled by O.E.M." when the manufacturer never wrote a serial into the firmware, which happens on many custom-built PCs. Read the number from the case sticker or the motherboard box instead.' },
-      { q: 'Does wmic work on Windows 11?', a: 'WMIC is deprecated on Windows 11 and may be absent on new installs. The PowerShell replacement is: Get-CimInstance Win32_BIOS | Select-Object SerialNumber.' },
+      { q: 'Where else can I find the serial number?', a: 'The serial number is printed on a sticker on the laptop base or PC case, on the original box, and in the BIOS/UEFI setup screen. Dell, HP, and Lenovo also show the serial (service tag) in their support apps.' },
     ],
-    related: ['system-info', 'battery-report', 'system-uptime'],
-    updated: '2026-12-09',
+    related: ['system-info', 'windows-version', 'battery-report'],
+    updated: '2026-12-10',
+    powershell: { command: 'Get-CimInstance Win32_BIOS | Select-Object SerialNumber', note: 'Run this directly in PowerShell or Windows Terminal — no wrapper needed. This is the Microsoft-supported replacement for the retired wmic command on Windows 11 and Windows 10.' },
+    sampleOutput: 'SerialNumber\n------------\nPF3XK9T2',
+    troubleshooting: [
+      { issue: 'wmic is not recognized as an internal or external command', fix: 'WMIC was removed from your Windows 11 build. Use the PowerShell Get-CimInstance command in this guide instead.' },
+      { issue: 'SerialNumber is blank or "To be filled by O.E.M."', fix: 'The manufacturer never wrote a serial into the firmware (common on custom-built PCs). Use the case sticker, box, or motherboard serial instead.' },
+      { issue: 'The value looks like a model number, not a serial', fix: 'Some brands store the model in the BIOS serial field. Check Win32_ComputerSystemProduct IdentifyingNumber in PowerShell, or the sticker on the machine.' },
+    ],
   },
   {
     slug: 'ip-address',
@@ -197,7 +215,7 @@ export const commands: Cmd[] = [
     ],
     options: [
       { option: 'systeminfo | find "System Boot Time"', does: 'Prints only the boot time line from full system information' },
-      { option: 'wmic os get lastbootuptime', does: 'Returns the boot time in a compact numeric format' },
+      { option: 'wmic os get lastbootuptime', does: 'Legacy WMIC query (removed on newer Windows 11 builds) returning the boot time in a compact numeric format' },
     ],
     steps: [
       'Open Command Prompt.',
@@ -738,7 +756,7 @@ commands.push(
     ],
     faqs: [
       { q: 'What is the cmd command for system info?', a: 'The cmd command for system info is systeminfo. The output covers the Windows version and build, CPU, RAM, install date, boot time, and installed hotfixes.' },
-      { q: 'How do I check only my RAM in cmd?', a: 'Filter the report: systeminfo | findstr /C:"Total Physical Memory" prints the single RAM line. wmic memorychip get capacity lists each RAM stick separately.' },
+      { q: 'How do I check only my RAM in cmd?', a: 'Filter the report: systeminfo | findstr /C:"Total Physical Memory" prints the single RAM line. On older Windows, wmic memorychip get capacity lists each RAM stick; on Windows 11 use PowerShell: Get-CimInstance Win32_PhysicalMemory | Select-Object Capacity.' },
       { q: 'systeminfo vs msinfo32 — which is better?', a: 'systeminfo is faster and scriptable, so cmd work uses systeminfo. msinfo32 shows more depth (drivers, components, problem devices) in a window, so manual diagnosis uses msinfo32.' },
     ],
     related: ['serial-number', 'system-uptime', 'battery-report'],
@@ -763,7 +781,7 @@ commands.push(
       { option: 'net user', does: 'Lists every local account on the PC' },
       { option: 'net user NewName *', does: 'Prompts for the password instead of typing the password in the command' },
       { option: 'net localgroup administrators', does: 'Lists the current members of the Administrators group' },
-      { option: 'wmic useraccount get name,sid', does: 'Lists accounts with their security identifiers for audits' },
+      { option: 'wmic useraccount get name,sid', does: 'Legacy WMIC query (removed on newer Windows 11 builds) listing accounts with security identifiers; PowerShell replacement: Get-LocalUser' },
     ],
     steps: [
       'Open Command Prompt as administrator.',
@@ -848,8 +866,6 @@ commands.push(
   },
 );
 
-export const categories = [...new Set(commands.map((c) => c.category))];
-export const bySlug = (slug: string) => commands.find((c) => c.slug === slug);
 
 commands.push(
   {
@@ -987,3 +1003,1039 @@ commands.push(
     updated: '2026-12-09',
   },
 );
+
+const enrichment: Record<string, Partial<Cmd>> = {
+  'flush-dns': {
+    powershell: {
+      command: 'Clear-DnsClientCache',
+      note: 'The native PowerShell equivalent of ipconfig /flushdns. It clears the same DNS client resolver cache and prints nothing when it succeeds — silence means it worked. Run Get-DnsClientCache before and after if you want to see the cached records disappear. No administrator rights are needed for either command.',
+    },
+    sampleOutput: `C:\\> ipconfig /flushdns
+
+Windows IP Configuration
+
+Successfully flushed the DNS Resolver Cache.`,
+    troubleshooting: [
+      {
+        issue: 'The site still fails to load after a successful flush',
+        fix: 'The stale record is probably not in the Windows cache. Browsers keep their own DNS cache (Chrome: chrome://net-internals/#dns → Clear host cache), and Chrome/Edge may use DNS-over-HTTPS, which bypasses the Windows resolver entirely. Clear the browser cache, test in a second browser, and restart the router if every device on the network sees the same failure.',
+      },
+      {
+        issue: '"Could not flush the DNS Resolver Cache: Function failed during execution"',
+        fix: 'The DNS Client service is stopped or disabled. Press Windows + R, type services.msc, set the DNS Client service to Automatic and start it, then run ipconfig /flushdns again. Some privacy/tweaking tools disable this service, which also breaks the flush.',
+      },
+      {
+        issue: 'Flushing works but the wrong/old address comes back within minutes',
+        fix: 'Windows re-queries your configured DNS server, so if that server (often the router or your ISP) still holds the old record, the flush only helps until the next lookup. Wait for the record TTL to expire, or temporarily switch the adapter DNS to a public resolver such as 1.1.1.1 or 8.8.8.8 and flush again to confirm.',
+      },
+    ],
+    guiAlternative:
+      'There is no Flush DNS button anywhere in Windows 11 or Windows 10 Settings — this is a command-line-only task. The closest GUI actions are indirect: turning Wi-Fi off and on, disabling and re-enabling the adapter in Settings → Network & internet, or restarting the PC all clear the cache as a side effect, but each takes far longer than running ipconfig /flushdns.',
+  },
+
+  'wifi-password': {
+    powershell: {
+      command: 'netsh wlan show profile name="WiFiName" key=clear',
+      note: 'PowerShell has no native cmdlet for reading a saved Wi-Fi key, so the same netsh command is the honest answer — netsh runs unchanged inside PowerShell. Keep the quotes around profile names that contain spaces, and read the password from the "Key Content" line. Listing every saved network first (netsh wlan show profiles) also works identically in PowerShell.',
+    },
+    sampleOutput: `C:\\> netsh wlan show profile name="HomeWiFi" key=clear
+
+Profile HomeWiFi on interface Wi-Fi:
+=======================================================================
+
+Applied: All User Profile
+
+Profile information
+-------------------
+    Version                : 1
+    Type                   : Wireless LAN
+    Name                   : HomeWiFi
+    Control options        :
+        Connection mode    : Connect automatically
+        Network broadcast  : Connect only if this network is broadcasting
+        AutoSwitch         : Do not switch to other networks
+        MAC Randomization  : Disabled
+
+Connectivity settings
+---------------------
+    Number of SSIDs        : 1
+    SSID name              : "HomeWiFi"
+    Network type           : Infrastructure
+    Radio type             : [ Any Radio Type ]
+    Vendor extension       : Not present
+
+Security settings
+-----------------
+    Authentication         : WPA2-Personal
+    Cipher                 : CCMP
+    Authentication         : WPA2-Personal
+    Cipher                 : GCMP
+    Security key           : Present
+    Key Content            : MySavedPassword123`,
+    troubleshooting: [
+      {
+        issue: '"Profile \\"WiFiName\\" is not found on the system"',
+        fix: 'The name does not match a saved profile — spelling, spaces and capitalisation must match exactly, and the network must be one this PC has joined before. Run netsh wlan show profiles to list the exact saved names, then copy the name from that list into the command.',
+      },
+      {
+        issue: 'The output shows "Security key : Absent" and no Key Content line',
+        fix: 'No password is stored for that profile. This happens with open networks (no password to save), enterprise 802.1X networks (you sign in with a username instead of a shared key), or a profile saved before the password was entered. Connect to the network once by typing the password, and the key will be stored for next time.',
+      },
+      {
+        issue: 'The Key Content password is rejected by the phone/laptop you are connecting',
+        fix: 'The saved key is the password from when this PC last joined — if the router password was changed since, Windows may still hold the old one until this PC reconnects. Reconnect this PC to the Wi-Fi (forget the network and join again with the new password), then re-run the command to read the updated key.',
+      },
+    ],
+    guiAlternative:
+      'Windows 11: Settings → Network & internet → Wi-Fi → Manage known networks → select the network → next to "View Wi-Fi security key" click View and approve the administrator prompt; the password is shown in plain text. Windows 10 has no equivalent Settings page — use Control Panel → Network and Sharing Center → click the Wi-Fi connection → Wireless Properties → Security tab → tick "Show characters" (administrator approval required). Both routes only reveal passwords for networks the PC has already joined, same as the command.',
+  },
+
+  'shutdown-computer': {
+    powershell: {
+      command: 'Stop-Computer -Force',
+      note: 'Stop-Computer is the native PowerShell shutdown cmdlet; -Force closes apps without waiting for them, like shutdown /s /f. One honest difference: Stop-Computer has no built-in delay timer. For a timed shutdown in PowerShell either call the classic shutdown /s /t 3600 (it runs fine in PowerShell and the timer is registered with Windows), or use Start-Sleep -Seconds 3600; Stop-Computer — but that only works while the PowerShell window stays open and the PC stays awake.',
+    },
+    sampleOutput: `C:\\> shutdown /s /t 3600
+
+(no text is printed in the Command Prompt window)
+
+Windows shows a notification instead:
+"You're about to be signed out
+Windows will shut down in 60 minutes."`,
+    troubleshooting: [
+      {
+        issue: '"Access is denied. (5)" when running the shutdown command',
+        fix: 'On your own PC this usually means a policy or another user session is blocking the shutdown; on a remote PC (shutdown /s /m \\\\PCNAME) it means your account is not an administrator on that machine. Run Command Prompt as administrator, and for remote machines use an account with admin rights on the target PC — there is no way around that requirement.',
+      },
+      {
+        issue: '"A system shutdown is already in progress" or the new timer seems to be ignored',
+        fix: 'Only one shutdown/restart can be scheduled at a time, so a second shutdown command does not replace the first timer. Cancel the existing schedule with shutdown /a, wait for the "logoff cancelled" notice, then set the new timer.',
+      },
+      {
+        issue: 'The shutdown timer fires but the PC stays on with an app asking to save',
+        fix: 'An open program with unsaved work can block the shutdown and hold the PC at the "closing apps" screen. Save and close your work before the timer ends, or add /f (shutdown /s /f /t 3600) to force apps closed — knowing that anything unsaved in them is lost.',
+      },
+    ],
+    guiAlternative:
+      'Desktop shortcut: right-click the desktop → New → Shortcut, enter shutdown.exe /s /t 3600 as the location, and name it "Shutdown in 1 hour" — double-clicking starts the timer; make a second shortcut with shutdown.exe /a to cancel it. For a fixed time of day (for example every night at 23:00), use Task Scheduler instead: Create Basic Task → trigger Daily at 23:00 → action Start a program → shutdown.exe with arguments /s /f /t 0.',
+    warning:
+      'A shutdown closes every open program. With /t 0 there is no countdown and no chance to save, and adding /f force-closes apps even when they ask to save — unsaved documents, downloads and renders are lost. When in doubt, use a timer (for example /t 300) so you have five minutes to save work or cancel with shutdown /a.',
+  },
+
+  'sfc-scannow': {
+    powershell: {
+      command: 'sfc /scannow\nRepair-WindowsImage -Online -RestoreHealth',
+      note: 'SFC has no PowerShell cmdlet of its own — sfc /scannow runs as-is inside an elevated (administrator) PowerShell window, exactly as in Command Prompt. The DISM half of the repair does have a native equivalent: Repair-WindowsImage -Online -RestoreHealth does the same job as DISM /Online /Cleanup-Image /RestoreHealth. Run PowerShell as administrator for both.',
+    },
+    sampleOutput: `C:\\Windows\\System32> sfc /scannow
+
+Beginning system scan.  This process will take some time.
+
+Beginning verification phase of system scan.
+Verification 100% complete.
+
+Windows Resource Protection found corrupt files and successfully
+repaired them. For online repairs, details are included in the CBS
+log file located at windir\\Logs\\CBS\\CBS.log. For example
+C:\\Windows\\Logs\\CBS\\CBS.log. For offline repairs, details are
+included in the log file provided by the /OFFLOGFILE flag.`,
+    troubleshooting: [
+      {
+        issue: '"You must be an administrator running a console session in order to use the sfc utility"',
+        fix: 'The prompt is not elevated. Close it, search for cmd in the Start menu, right-click Command Prompt → Run as administrator, approve the UAC prompt, and run sfc /scannow again. The same applies in PowerShell and Windows Terminal — the window title should say Administrator.',
+      },
+      {
+        issue: '"Windows Resource Protection found corrupt files but was unable to fix some of them"',
+        fix: 'SFC restores files from the component store, and that store is itself damaged. Run DISM /Online /Cleanup-Image /RestoreHealth (administrator prompt, PC online), restart, then run sfc /scannow a second time — with a repaired store, the second pass can usually fix what the first could not. See the DISM Restore Health guide for the full order.',
+      },
+      {
+        issue: 'The scan seems stuck, or you need to know exactly which files were repaired',
+        fix: 'The percentage often pauses for several minutes (notably around 20–30% and 90%+) — give it up to 45 minutes on a hard drive before treating it as hung, and do not close the window. For details, the CBS.log file at C:\\Windows\\Logs\\CBS\\CBS.log records every repair; extract just the SFC lines with: findstr /c:"[SR]" %windir%\\Logs\\CBS\\CBS.log > "%userprofile%\\Desktop\\sfcdetails.txt" and open sfcdetails.txt.',
+      },
+    ],
+    guiAlternative:
+      'There is no SFC button in Settings, and Windows Security is not a substitute — its scans (including Microsoft Defender Offline scan under Virus & threat protection → Scan options) hunt malware, they do not repair system files. The closest GUI repair on Windows 11 is Settings → System → Recovery → "Fix problems using Windows Update" → Reinstall now, which reinstalls the current Windows version while keeping files and apps. It is a heavier fix than SFC, so try sfc /scannow (and DISM) first.',
+    warning:
+      'Do not close the Command Prompt window, restart, or let the PC sleep while the scan is running — interrupting SFC mid-repair can leave files half-replaced. If SFC repairs files, restart the PC afterwards so the repaired versions are loaded; some repairs only take effect after that restart.',
+    combinedNote:
+      'SFC and DISM are two halves of one repair, and the order matters. SFC (this guide) checks live system files and restores bad ones from the component store; DISM Restore Health repairs that component store itself, downloading healthy parts from Windows Update. So when sfc /scannow reports corrupt files it was unable to fix, the store it copies from is the problem: run DISM /Online /Cleanup-Image /RestoreHealth first, restart, and then run sfc /scannow again so it has clean source files to restore from. On a first attempt with no prior SFC failure, running SFC alone is fine — bring in DISM only when SFC says it cannot finish the job. Full DISM steps: see the "DISM Restore Health" guide.',
+  },
+
+  netstat: {
+    powershell: {
+      command: 'Get-NetTCPConnection | Sort-Object State, LocalPort',
+      note: 'Get-NetTCPConnection is the native PowerShell equivalent of netstat for TCP: it returns objects instead of text, so you can filter and sort — for example Get-NetTCPConnection -State Listen shows only listening ports, and the OwningProcess column is the PID that netstat -ano prints. For UDP endpoints use Get-NetUDPEndpoint. Run PowerShell as administrator to see processes owned by other users and system services.',
+    },
+    sampleOutput: `C:\\> netstat -ano
+
+Active Connections
+
+  Proto  Local Address          Foreign Address        State           PID
+  TCP    0.0.0.0:135            0.0.0.0:0              LISTENING       1104
+  TCP    0.0.0.0:445            0.0.0.0:0              LISTENING       4
+  TCP    192.168.1.24:52341     142.250.72.14:443      ESTABLISHED     8120
+  TCP    192.168.1.24:52342     20.190.151.7:443       ESTABLISHED     8120
+  TCP    192.168.1.24:49812     93.184.216.34:80       TIME_WAIT       0
+  TCP    [::]:445               [::]:0                 LISTENING       4
+  UDP    0.0.0.0:5353           *:*                                    2540
+  UDP    192.168.1.24:123       *:*                                    3912`,
+    troubleshooting: [
+      {
+        issue: 'What do LISTENING, ESTABLISHED and TIME_WAIT actually mean?',
+        fix: 'LISTENING: a program is waiting for incoming connections on that port (normal for services; the Foreign Address shows 0.0.0.0:0). ESTABLISHED: a live connection is open right now — browsers hold several of these to websites on port 443. TIME_WAIT: the connection has already closed and Windows is holding the port briefly (about 4 minutes) so late packets cannot confuse a new connection; a handful of TIME_WAIT rows is healthy, hundreds can point to an app opening connections too fast. CLOSE_WAIT rows that never clear usually mean the app itself failed to close its side — restart that app.',
+      },
+      {
+        issue: 'You found the port but not which program owns it (or PID shows 0 / a process you cannot identify)',
+        fix: 'Use netstat -ano so the PID column is shown, then match the PID with tasklist /FI "PID eq 8120" (replace 8120 with your PID) or the Details tab of Task Manager. Run Command Prompt as administrator or some system processes stay hidden. PID 0 on TIME_WAIT rows is normal — the connection is already gone. netstat -anob also prints the program name directly, but needs an administrator prompt.',
+      },
+      {
+        issue: '"Address already in use" / a program fails to start because its port is taken',
+        fix: 'Filter the output to the port in question: netstat -ano | findstr :8080 (replace 8080). The LISTENING row shows the PID of the program already holding the port; identify it with tasklist, then either stop that program or change your program to a free port. Do not kill a PID you do not recognise — check the name first.',
+      },
+    ],
+    guiAlternative:
+      'Resource Monitor shows the same information visually: press Windows + R, type resmon, and open the Network tab — "Listening Ports" lists every open port with its program and firewall status, and "TCP Connections" shows live connections with latency and packet loss. It is easier to read than netstat text, but it cannot be scripted or saved to a file, which is where netstat -ano still wins.',
+  },
+
+  ping: {
+    powershell: {
+      command: 'Test-Connection google.com -Count 4',
+      note: 'Test-Connection is the native PowerShell equivalent of ping. Instead of text it returns objects with fields such as ResponseTime/Latency and Status, which makes it easy to script (for example, piping to Measure-Object -Average to get mean latency). The classic ping google.com also runs unchanged inside PowerShell if you prefer the familiar output.',
+    },
+    sampleOutput: `C:\\> ping google.com
+
+Pinging google.com [142.250.72.14] with 32 bytes of data:
+Reply from 142.250.72.14: bytes=32 time=18ms TTL=117
+Reply from 142.250.72.14: bytes=32 time=17ms TTL=117
+Reply from 142.250.72.14: bytes=32 time=19ms TTL=117
+Reply from 142.250.72.14: bytes=32 time=17ms TTL=117
+
+Ping statistics for 142.250.72.14:
+    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 17ms, Maximum = 19ms, Average = 17ms`,
+    troubleshooting: [
+      {
+        issue: '"Request timed out" on every reply',
+        fix: 'No answer came back within the timeout. That does not prove the host is down: many servers and firewalls deliberately ignore ping (ICMP echo) while the website works fine. Test a second target that is known to answer (ping 8.8.8.8) and your own router (ping 192.168.1.1, or your gateway from ipconfig). If the router answers but nothing beyond it does, the fault is the internet connection; if even the router times out, check Wi-Fi/cable and the adapter first.',
+      },
+      {
+        issue: '"Ping request could not find host google.com"',
+        fix: 'The name could not be resolved to an IP address — a DNS problem, not a connection problem. Confirm by pinging a raw address (ping 8.8.8.8): if that replies, your internet works and DNS is at fault. Run ipconfig /flushdns, then check the DNS server shown by ipconfig /all; switching the adapter DNS to 1.1.1.1 or 8.8.8.8 is a quick test.',
+      },
+      {
+        issue: 'Replies arrive but times are high, jump around, or some packets are lost',
+        fix: 'Read the statistics line: 0% loss with steady times is healthy (under ~30 ms to a nearby server, higher for distant ones). Spikes and loss above ~2% cause lag in calls and games and usually mean weak Wi-Fi signal, a busy network, or a struggling router — test again next to the router or over Ethernet to separate Wi-Fi from the line itself. "Destination host unreachable" replies come from your own PC or router and mean there is no route at all, typically a disconnected adapter or a wrong gateway.',
+      },
+    ],
+    guiAlternative:
+      'Windows Settings has no built-in ping tool. The closest GUI option is your router: most router admin pages (often http://192.168.1.1) include a Diagnostics section with Ping and Traceroute tests that run from the router itself — useful because it separates "my PC to router" problems from "router to internet" problems. For testing from the PC, ping in Command Prompt (or Test-Connection in PowerShell) remains the standard method.',
+  },
+
+  'restore-health': {
+    combinedNote:
+      'DISM Restore Health and SFC work as a pair, in a specific order. DISM (this guide) repairs the Windows component store — the WinSxS cache of known-good system files — using healthy parts downloaded from Windows Update. SFC then copies from that store to repair the live system files. So when sfc /scannow has already reported corrupt files it was unable to fix, run DISM /Online /Cleanup-Image /RestoreHealth first, restart the PC, and run sfc /scannow again; the second SFC pass succeeds because its repair source is now healthy. If you have not run SFC yet, start with SFC and use DISM only if SFC cannot finish. Full SFC steps: see the "SFC Scannow" guide.',
+  },
+};
+
+const seoOverrides: Record<string, { seoTitle: string; h1: string; description: string }> = {
+  'flush-dns': {
+    seoTitle: "How to Flush DNS in CMD (Windows 11 & 10) — cmendm",
+    h1: "How to Flush DNS in CMD (Windows 11 & 10)",
+    description: "Flush the DNS cache in Windows 11 and 10 with ipconfig /flushdns. Clear stale records, fix sites that won't load, and see the PowerShell equivalent.",
+  },
+  'mac-address': {
+    seoTitle: "How to Find a MAC Address in CMD (Windows 11 & 10) — cmendm",
+    h1: "How to Find a MAC Address in CMD (Windows 11 & 10)",
+    description: "Find your MAC address in Windows 11 and 10 with getmac /v. See every adapter's physical address for router filtering, DHCP reservations and forms.",
+  },
+  'serial-number': {
+    seoTitle: "How to Get a Serial Number in CMD (Windows 11 & 10) — cmendm",
+    h1: "How to Get a Serial Number in CMD (Windows 11 & 10)",
+    description: "Get your PC or laptop serial number in Windows 11 and 10 with wmic bios get serialnumber, plus the PowerShell replacement when WMIC is missing.",
+  },
+  'ip-address': {
+    seoTitle: "How to Find Your IP Address in CMD (Windows 11/10) — cmendm",
+    h1: "How to Find Your IP Address in CMD (Windows 11 & 10)",
+    description: "Find your IP address, gateway and DNS servers in Windows 11 and 10 with ipconfig and ipconfig /all, and learn what a 169.254 address really means.",
+  },
+  'battery-report': {
+    seoTitle: "How to Get a Battery Report in CMD (Windows 11/10) — cmendm",
+    h1: "How to Get a Battery Report in CMD (Windows 11 & 10)",
+    description: "Generate a Windows 11 and 10 battery health report with powercfg /batteryreport. Compare design and full-charge capacity to measure real wear.",
+  },
+  'system-uptime': {
+    seoTitle: "How to Check System Uptime in CMD (Windows 11 & 10) — cmendm",
+    h1: "How to Check System Uptime in CMD (Windows 11 & 10)",
+    description: "Check how long your Windows 11 or 10 PC has been running with net statistics workstation, and why Fast Startup can make the uptime figure look wrong.",
+  },
+  'restart-computer': {
+    seoTitle: "How to Restart a PC from CMD (Windows 11 & 10) — cmendm",
+    h1: "How to Restart a PC from CMD (Windows 11 & 10)",
+    description: "Restart Windows 11 and 10 from Command Prompt with shutdown /r /t 0. Add a delay in seconds, force stuck apps to close, or cancel with shutdown /a.",
+  },
+  'shutdown-computer': {
+    seoTitle: "How to Shut Down a PC from CMD (Windows 11 & 10) — cmendm",
+    h1: "How to Shut Down a PC from CMD (Windows 11 & 10)",
+    description: "Shut down Windows 11 and 10 now or on a timer with shutdown /s /t. Set a 1-hour shutdown timer, cancel it, and use the PowerShell equivalent.",
+  },
+  'sfc-scannow': {
+    seoTitle: "SFC Scannow Command in Windows 11/10: sfc /scannow — cmendm",
+    h1: "SFC Scannow Command in Windows 11/10: sfc /scannow",
+    description: "Repair corrupted Windows 11 and 10 system files with sfc /scannow. Read each verdict, check CBS.log, and know when to run DISM Restore Health first.",
+  },
+  'restore-health': {
+    seoTitle: "DISM Restore Health in Windows 11/10: DISM — cmendm",
+    h1: "DISM Restore Health Command in Windows 11/10",
+    description: "Repair the Windows 11 and 10 component store with DISM /Online /Cleanup-Image /RestoreHealth, then rerun SFC so system file repairs can succeed.",
+  },
+  'check-disk': {
+    seoTitle: "How to Run Check Disk in CMD (Windows 11 & 10) — cmendm",
+    h1: "How to Run Check Disk (chkdsk) in CMD (Windows 11 & 10)",
+    description: "Scan and repair a drive in Windows 11 and 10 with chkdsk C: /f /r. Fix file-system errors, find bad sectors and schedule the boot-time scan safely.",
+  },
+  'format-disk': {
+    seoTitle: "How to Format a Disk in CMD (Windows 11 & 10) — cmendm",
+    h1: "How to Format a Disk in CMD (Windows 11 & 10)",
+    description: "Format a drive or USB stick in Windows 11 and 10 with format E: /fs:NTFS /q. Choose NTFS, exFAT or FAT32 and avoid erasing the wrong drive letter.",
+  },
+  'rename-file': {
+    seoTitle: "How to Rename a File in CMD (Windows 11 & 10) — cmendm",
+    h1: "How to Rename a File or Folder in CMD (Windows 11 & 10)",
+    description: "Rename files and folders in Windows 11 and 10 with the ren command. Handle names with spaces and batch-rename extensions with wildcards like *.txt.",
+  },
+  'traceroute': {
+    seoTitle: "How to Run Traceroute in CMD (Windows 11 & 10) — cmendm",
+    h1: "How to Run Traceroute (tracert) in CMD (Windows 11 & 10)",
+    description: "Trace the route to a website in Windows 11 and 10 with tracert. Read each hop, spot where latency jumps, and understand stars in the output.",
+  },
+  'map-network-drive': {
+    seoTitle: "How to Map a Network Drive in CMD (Windows 11 & 10) — cmendm",
+    h1: "How to Map a Network Drive in CMD (Windows 11 & 10)",
+    description: "Map a shared folder as a drive letter in Windows 11 and 10 with net use. Make it persistent, connect with other credentials, and fix error 86.",
+  },
+  'query-user': {
+    seoTitle: "How to Query Logged-On Users in CMD (Windows 11/10) — cmendm",
+    h1: "How to Query Logged-On Users in CMD (Windows 11 & 10)",
+    description: "See who is logged on to a Windows 11, 10 or server machine with quser. Read session IDs and states, then message or log off a stuck session.",
+  },
+  'run-as-administrator': {
+    seoTitle: "How to Run as Administrator in CMD (Windows 11/10) — cmendm",
+    h1: "How to Run as Administrator in CMD (Windows 11 & 10)",
+    description: "Start a program or Command Prompt as administrator in Windows 11 and 10 with runas. Understand UAC elevation, /savecred risks and error 1326.",
+  },
+  'device-manager': {
+    seoTitle: "How to Open Device Manager from CMD (Windows 11/10) — cmendm",
+    h1: "How to Open Device Manager from CMD (Windows 11 & 10)",
+    description: "Open Device Manager in Windows 11 and 10 from Command Prompt with devmgmt.msc, including as administrator for driver updates, disables and fixes.",
+  },
+  'task-manager': {
+    seoTitle: "Task Manager Commands in Windows 11/10: tasklist — cmendm",
+    h1: "Task Manager Commands in Windows 11/10: tasklist & taskkill",
+    description: "List and kill processes in Windows 11 and 10 with tasklist and taskkill. Find a stuck program's PID, force it closed, and fix Access is denied.",
+  },
+  'environment-variable': {
+    seoTitle: "How to Set an Environment Variable in CMD — cmendm",
+    h1: "How to Set an Environment Variable in CMD (Windows 11 & 10)",
+    description: "View and set environment variables in Windows 11 and 10 with set and setx. Save JAVA_HOME or PATH changes permanently for user or machine scope.",
+  },
+  'java-version': {
+    seoTitle: "How to Check Java Version in CMD (Windows 11 & 10) — cmendm",
+    h1: "How to Check Java Version in CMD (Windows 11 & 10)",
+    description: "Check which Java version is installed and active in Windows 11 and 10 with java -version, and fix 'java is not recognized' PATH problems fast.",
+  },
+  'system-info': {
+    seoTitle: "How to Get System Info in CMD (Windows 11 & 10) — cmendm",
+    h1: "How to Get System Info in CMD (Windows 11 & 10)",
+    description: "Print full PC specifications in Windows 11 and 10 with systeminfo: OS build, RAM, CPU, BIOS, install date and hotfixes, plus filters to save it.",
+  },
+  'create-admin-account': {
+    seoTitle: "Create an Admin Account in CMD (Windows 11 & 10) — cmendm",
+    h1: "How to Create an Admin Account in CMD (Windows 11 & 10)",
+    description: "Create a local administrator account in Windows 11 and 10 with net user and net localgroup. Set a strong password and verify the new account.",
+  },
+  'reset-admin-password': {
+    seoTitle: "How to Reset a Password in CMD (Windows 11 & 10) — cmendm",
+    h1: "How to Reset a Local Password in CMD (Windows 11 & 10)",
+    description: "Reset a local account password in Windows 11 and 10 with net user from an administrator prompt, and learn why Microsoft accounts differ here.",
+  },
+  'safe-mode': {
+    seoTitle: "How to Boot into Safe Mode from CMD (Windows 11/10) — cmendm",
+    h1: "How to Boot into Safe Mode from CMD (Windows 11 & 10)",
+    description: "Boot Windows 11 and 10 into Safe Mode with bcdedit /set safeboot minimal, choose networking or minimal mode, and remove the setting afterwards.",
+  },
+  'wifi-password': {
+    seoTitle: "How to See a Wi-Fi Password in CMD (Windows 11/10) — cmendm",
+    h1: "How to See a Saved Wi-Fi Password in CMD (Windows 11 & 10)",
+    description: "See the saved Wi-Fi password for a network your Windows 11 or 10 PC joined before, using netsh wlan show profile with key=clear. No extra software.",
+  },
+  'ping': {
+    seoTitle: "Ping Command in Windows 11/10: ping google.com — cmendm",
+    h1: "Ping Command in Windows 11/10: ping google.com",
+    description: "Test whether a website or device answers in Windows 11 and 10 with ping. Read latency, packet loss and timeouts, and use Test-Connection instead.",
+  },
+  'netstat': {
+    seoTitle: "Netstat Command in Windows 11/10: netstat -ano — cmendm",
+    h1: "Netstat Command in Windows 11/10: netstat -ano",
+    description: "List open connections and listening ports in Windows 11 and 10 with netstat -ano. Match PIDs to programs and read LISTENING and ESTABLISHED states.",
+  },
+  'release-renew-ip': {
+    seoTitle: "How to Release and Renew IP in CMD (Windows 11/10) — cmendm",
+    h1: "How to Release and Renew an IP Address in CMD (Windows 11 & 10)",
+    description: "Release and renew your IP address in Windows 11 and 10 with ipconfig /release and /renew. Fix 169.254 addresses and stale DHCP leases safely.",
+  },
+};
+
+// --- 2026-12-10 audit pass: enrichment, SEO titles, safety warnings, related links ---
+for (const c of commands) {
+  const e = enrichment[c.slug];
+  if (e) Object.assign(c, e);
+  const seo = seoOverrides[c.slug];
+  if (seo) Object.assign(c, seo);
+}
+const warnings: Record<string, string> = {
+  'format-disk': 'Formatting erases every file on the selected drive permanently. Double-check the drive letter in File Explorer before running format, and back up anything you need first. Never format the C: drive from inside Windows.',
+  'check-disk': 'chkdsk /f and /r lock the drive while they run and may schedule the scan for the next restart. Save your work first, and do not power off the PC during a repair scan.',
+  'create-admin-account': 'An administrator account has full control of the PC. Create one only on your own machine, use a strong password, and remove the account when it is no longer needed.',
+  'reset-admin-password': 'Resetting an account password can lock that account out of encrypted files (EFS) and saved credentials. Only reset passwords on PCs you own or administer.',
+  'safe-mode': 'The safeboot flag stays set until you remove it with bcdedit /deletevalue {default} safeboot — the PC will keep booting into Safe Mode until then.',
+  'map-network-drive': 'Only map shares from PCs and servers you trust; a mapped drive gives programs on this PC direct file access to that share.',
+};
+for (const c of commands) if (warnings[c.slug]) c.warning = warnings[c.slug];
+const extraRelated: Record<string, string[]> = {
+  'task-manager': ['kill-process'],
+  'format-disk': ['diskpart', 'robocopy'],
+  'flush-dns': ['reset-network', 'nslookup'],
+  'create-admin-account': ['list-users'],
+  'reset-admin-password': ['list-users'],
+  'system-info': ['windows-version'],
+  'rename-file': ['robocopy', 'show-hidden-files'],
+  'sfc-scannow': ['restore-health'],
+  'restore-health': ['sfc-scannow'],
+  'ip-address': ['nslookup', 'reset-network'],
+  'check-disk': ['diskpart'],
+  'query-user': ['list-users'],
+};
+for (const c of commands) {
+  const extra = extraRelated[c.slug];
+  if (extra) c.related = [...new Set([...extra, ...c.related])].slice(0, 4);
+}
+
+// --- 2026-12-10 audit pass: 8 new guides from competitor gap analysis ---
+commands.push(
+  {
+    slug: 'kill-process',
+    name: 'taskkill',
+    task: 'Kill a Process',
+    command: 'taskkill /PID 1234 /F',
+    admin: false,
+    category: 'Admin',
+    seoTitle: 'How to Kill a Process in CMD (Windows 11 & 10) — cmendm',
+    h1: 'How to kill a process in CMD (taskkill)',
+    description: 'Kill a frozen or not-responding app in Command Prompt on Windows 11 and 10: find the PID with tasklist, then end it safely with taskkill /PID or /IM.',
+    intro: 'Run taskkill /PID 1234 /F in Command Prompt to force-close a process by its process ID, replacing 1234 with the real PID from tasklist. You can also kill by program name with taskkill /IM notepad.exe /F. This is the fastest fix on Windows 11 and Windows 10 when an app is not responding and its window will not close.',
+    howItWorks: 'Every running program in Windows gets a unique process ID (PID). The tasklist command lists those PIDs next to each image name, and taskkill sends a termination signal to the one you pick. Adding /F forces the process to end immediately instead of asking it to close politely, which is what you want for a hung app. Killing your own apps needs no administrator rights, but ending a process owned by another user or by Windows itself requires Windows Terminal (Admin) and a UAC prompt.',
+    parts: [
+      { token: 'taskkill', meaning: 'The built-in Windows command that ends a running process.' },
+      { token: '/PID 1234', meaning: 'Targets the process with ID 1234. Find the real ID first with tasklist.' },
+      { token: '/IM notepad.exe', meaning: 'Alternative to /PID: targets every process with that image (program) name.' },
+      { token: '/F', meaning: 'Force: ends the process immediately, even if it is not responding.' },
+    ],
+    options: [
+      { option: 'tasklist', does: 'Lists all running processes with their image names and PIDs so you can find the one to kill.' },
+      { option: 'taskkill /IM chrome.exe /F', does: 'Force-closes every process with that name — useful when one app runs many helper processes.' },
+      { option: '/T', does: 'Also ends child processes started by the target, so nothing is left running in the background.' },
+      { option: 'tasklist /FI "STATUS eq NOT RESPONDING"', does: 'Filters the list to only the hung, not-responding programs.' },
+      { option: 'taskkill /PID 1234', does: 'Without /F, asks the program to close normally first — safer for unsaved work if it still responds.' },
+    ],
+    steps: [
+      'Open Command Prompt from the Start menu (or Windows Terminal) — no administrator rights needed for your own apps.',
+      'Type tasklist and press Enter, then find the frozen program and note its PID in the second column.',
+      'Run taskkill /PID 1234 /F, replacing 1234 with that PID, and press Enter.',
+      'Check for the success message. If you prefer names, run taskkill /IM notepad.exe /F instead.',
+      'If you get "Access is denied", reopen Command Prompt as administrator (right-click, Run as administrator, accept the UAC prompt) and repeat the command.',
+    ],
+    faqs: [
+      { q: 'How do I kill a not-responding app that will not close?', a: 'Run tasklist /FI "STATUS eq NOT RESPONDING" to see the hung program and its PID, then end it with taskkill /PID <pid> /F. The /F switch is essential here because a frozen app ignores a normal close request.' },
+      { q: 'What is the difference between /PID and /IM?', a: '/PID ends one exact process instance, which is safest when the same program is open several times. /IM ends every process with that image name at once — handy for browsers like chrome.exe that spawn dozens of processes, but it closes all their windows too.' },
+      { q: 'Why does taskkill say "Access is denied"?', a: 'The process belongs to another user account or to Windows itself. Open Windows Terminal (Admin) or Command Prompt as administrator and run the command again. If it still refuses, the process is probably a protected system process that should be left alone.' },
+      { q: 'Will I lose unsaved work when I force-kill a program?', a: 'Yes, /F ends the process instantly with no save prompt. Try closing the app normally, or taskkill without /F, first. Only force-kill when the program is genuinely frozen and there is nothing left to save.' },
+    ],
+    related: ['task-manager', 'restart-computer', 'system-info', 'run-as-administrator'],
+    updated: '2026-12-10',
+    powershell: { command: 'Stop-Process -Id 1234 -Force', note: 'PowerShell equivalent. Use Get-Process to find the Id first, or Stop-Process -Name notepad -Force to kill by name.' },
+    sampleOutput: 'C:\\>tasklist /FI "IMAGENAME eq notepad.exe"\n\nImage Name    PID Session Name  Session#  Mem Usage\n============= === ============  ========  =========\nnotepad.exe   1234 Console       1         18,240 K\n\nC:\\>taskkill /PID 1234 /F\nSUCCESS: The process with PID 1234 has been terminated.',
+    troubleshooting: [
+      { issue: 'ERROR: The process "1234" not found.', fix: 'The PID was wrong or the app already closed. Run tasklist again and copy the current PID — PIDs change every time a program restarts.' },
+      { issue: 'Access is denied even as administrator.', fix: 'The process is likely a protected Windows system process. Leave it running and restart Windows instead if the PC is misbehaving.' },
+      { issue: 'The app closes but a background copy keeps running.', fix: 'Add /T to end child processes too, or kill by name with /IM so every instance is closed at once.' },
+    ],
+    warning: 'Never kill svchost.exe, lsass.exe, csrss.exe, smss.exe, winlogon.exe or other Windows system processes — ending them can crash Windows instantly or force a reboot and lose unsaved work. Only kill programs you recognise.',
+    guiAlternative: 'Press Ctrl + Shift + Esc to open Task Manager, select the frozen app on the Processes tab, and click End task. Task Manager shows friendly app names, while taskkill is better when the desktop itself is unresponsive or you are working over a remote session.',
+  },
+  {
+    slug: 'diskpart',
+    name: 'diskpart',
+    task: 'Format a USB Drive with DiskPart',
+    command: 'diskpart',
+    admin: true,
+    category: 'Disk & Files',
+    seoTitle: 'How to Format a USB with DiskPart in CMD — cmendm',
+    h1: 'How to format a USB drive in CMD (DiskPart)',
+    description: 'Format a USB pendrive with DiskPart in Command Prompt on Windows 11 and 10: list disk, clean, create a partition, and format as NTFS, FAT32 or exFAT.',
+    intro: 'Run diskpart in an administrator Command Prompt, then use list disk, select disk, clean, create partition primary and format fs=ntfs quick to wipe and reformat a USB pendrive. DiskPart is the Microsoft tool that fixes USB drives Windows Explorer refuses to format, including write-protected and wrong-capacity drives on Windows 11 and Windows 10.',
+    howItWorks: 'DiskPart is an interactive disk manager built into Windows that works at the partition level, below File Explorer. The clean command removes every partition and signature from the selected disk, create partition primary makes one fresh partition using the whole drive, and format writes a new NTFS, FAT32 or exFAT file system. Because it operates on whole disks rather than drive letters, it can repair a corrupted pendrive that shows the wrong size or asks to be formatted every time you plug it in.',
+    parts: [
+      { token: 'diskpart', meaning: 'Starts the interactive DiskPart prompt. It needs administrator rights and triggers a UAC prompt.' },
+      { token: 'list disk', meaning: 'Shows every disk with its number and size — use the size to identify your USB drive.' },
+      { token: 'select disk 1', meaning: 'Chooses the disk all following commands act on. Replace 1 with your USB disk number.' },
+      { token: 'clean', meaning: 'Deletes all partitions and data signatures from the selected disk. There is no undo.' },
+      { token: 'format fs=ntfs quick', meaning: 'Formats the new partition as NTFS with a quick format. Use fs=fat32 or fs=exfat if needed.' },
+    ],
+    options: [
+      { option: 'attributes disk clear readonly', does: 'Clears the read-only flag that causes "The disk is write protected" errors on USB drives.' },
+      { option: 'format fs=fat32 quick', does: 'FAT32 for maximum compatibility with TVs, car stereos and older devices; 4 GB maximum single file size.' },
+      { option: 'format fs=exfat quick', does: 'exFAT for large files on flash drives shared between Windows and macOS.' },
+      { option: 'convert gpt / convert mbr', does: 'Switches the partition style after clean: GPT for modern UEFI PCs and disks over 2 TB, MBR for older BIOS systems.' },
+      { option: 'assign', does: 'Gives the new partition a drive letter so it appears in File Explorer; add letter=E to choose one.' },
+    ],
+    steps: [
+      'Back up anything on the USB drive — every step after clean permanently erases it. Then plug the drive in.',
+      'Open Windows Terminal (Admin) or Command Prompt as administrator, accept the UAC prompt, type diskpart and press Enter.',
+      'Type list disk and identify the USB drive by its size (for example 14 GB for a 16 GB pendrive). Note its disk number carefully.',
+      'Type select disk 1 (your number), then attributes disk clear readonly if the drive was write-protected, then clean.',
+      'Type create partition primary, then format fs=ntfs quick (or fs=fat32 / fs=exfat), then assign.',
+      'Type exit, then check File Explorer — the USB drive should appear empty with its full capacity and the new file system.',
+    ],
+    faqs: [
+      { q: 'How do I fix "The disk is write protected" on a USB drive?', a: 'In DiskPart, run select disk <number> followed by attributes disk clear readonly, then continue with clean and format. If the error returns immediately, the flash memory itself is failing and the drive should be replaced.' },
+      { q: 'Should I format my pendrive as NTFS, FAT32 or exFAT?', a: 'Use NTFS for Windows-only drives and large files, FAT32 for TVs, printers and car audio (but files are capped at 4 GB), and exFAT for large files you move between Windows and a Mac. For a Windows installation USB, FAT32 is usually required by UEFI firmware.' },
+      { q: 'My 64 GB USB only shows 32 GB. Can DiskPart fix it?', a: 'Yes — that usually happens after flashing an ISO image. Run list disk, select the USB, clean, create partition primary, format fs=exfat quick and assign. The full capacity comes back because clean removes the small leftover partition layout.' },
+      { q: 'What is the difference between clean and format?', a: 'Format only rewrites the file system inside one partition. Clean deletes the entire partition table, which is why it fixes corrupted layouts and wrong capacities — and why it is more dangerous if you select the wrong disk.' },
+    ],
+    related: ['format-disk', 'check-disk', 'show-hidden-files', 'robocopy'],
+    updated: '2026-12-10',
+    powershell: { command: 'Get-Disk | Format-Table Number, FriendlyName, Size', note: 'PowerShell can identify disks with Get-Disk and wipe one with Clear-Disk -Number 1 -RemoveData, then New-Partition and Format-Volume — but DiskPart remains the standard tool for USB repair.' },
+    sampleOutput: 'DISKPART> list disk\n\n  Disk ###  Status         Size     Free     Dyn  Gpt\n  --------  -------------  -------  -------  ---  ---\n  Disk 0    Online          476 GB      0 B        *\n  Disk 1    Online           14 GB      0 B\n\nDISKPART> select disk 1\nDisk 1 is now the selected disk.\n\nDISKPART> clean\nDiskPart succeeded in cleaning the disk.',
+    troubleshooting: [
+      { issue: 'Virtual Disk Service error: The media is write protected.', fix: 'Run attributes disk clear readonly after selecting the disk, then retry clean. A physical lock switch on some SD-card adapters causes the same error.' },
+      { issue: 'The USB drive does not appear in list disk.', fix: 'Try another USB port, avoid hubs, and check Device Manager for a faulty device. If Windows never sees the hardware, DiskPart cannot format it.' },
+      { issue: 'Format completes but no drive letter appears in Explorer.', fix: 'Run assign in DiskPart, or open Disk Management and use Change Drive Letter and Paths to add one.' },
+    ],
+    warning: 'clean permanently erases the ENTIRE selected disk with no undo and no Recycle Bin. Double-check the disk number and size in list disk before selecting — choosing your Windows disk (usually Disk 0) will destroy your system and files.',
+    guiAlternative: 'Right-click the drive in File Explorer and choose Format for a simple reformat, or open Disk Management (diskmgmt.msc) to delete and recreate partitions visually. Use DiskPart when Explorer fails, the capacity is wrong, or the drive is write-protected.',
+  },
+  {
+    slug: 'robocopy',
+    name: 'robocopy',
+    task: 'Copy or Mirror a Folder',
+    command: 'robocopy "C:\\Source" "D:\\Backup" /E',
+    admin: false,
+    category: 'Disk & Files',
+    seoTitle: 'Robocopy in CMD: Copy & Mirror Folders — cmendm',
+    h1: 'How to copy and mirror folders in CMD (robocopy)',
+    description: 'Copy or mirror a folder with robocopy in Command Prompt on Windows 11 and 10: /E for subfolders, /MIR to mirror, /L for a safe dry run, plus exit codes.',
+    intro: 'Run robocopy "C:\\Source" "D:\\Backup" /E in Command Prompt to copy a folder with all subfolders, including empty ones. Robocopy (Robust File Copy) is the Microsoft backup tool built into Windows 11 and Windows 10 that resumes, retries and skips unchanged files, making it far more reliable than dragging folders in File Explorer or using xcopy.',
+    howItWorks: 'Robocopy compares the source and destination file by file using size and timestamps, so repeat runs only copy what changed — ideal for backups to an external drive or network share. The /E switch includes subdirectories, while /MIR mirrors the source exactly, including deleting destination files that no longer exist in the source. It can copy in parallel threads with /MT and automatically retries locked or busy files instead of stopping the whole job like Explorer does.',
+    parts: [
+      { token: 'robocopy', meaning: 'The built-in Robust File Copy command for copying and mirroring folders.' },
+      { token: '"C:\\Source"', meaning: 'The source folder. Quotes protect paths containing spaces.' },
+      { token: '"D:\\Backup"', meaning: 'The destination folder. Robocopy creates it if it does not exist.' },
+      { token: '/E', meaning: 'Copies all subfolders, including empty ones. Without it only the top-level files are copied.' },
+    ],
+    options: [
+      { option: '/MIR', does: 'Mirrors the source exactly: copies new and changed files AND deletes destination files missing from the source. Perfect for backups, dangerous if paths are swapped.' },
+      { option: '/L', does: 'List-only dry run: shows exactly what would be copied or deleted without touching anything. Always run this first with /MIR.' },
+      { option: '/MT:16', does: 'Copies with 16 parallel threads for much faster transfers over fast SSDs and networks (default is 8).' },
+      { option: '/R:1 /W:1', does: 'Retries a failed file once after 1 second instead of the default 1 million retries — prevents a locked file stalling the job for hours.' },
+      { option: '/XO', does: 'Excludes older files, so a newer file in the destination is never overwritten by an older source copy.' },
+    ],
+    steps: [
+      'Open Command Prompt from the Start menu. Administrator rights are only needed for protected folders.',
+      'Preview the job first: robocopy "C:\\Source" "D:\\Backup" /E /L and read the file list it prints.',
+      'If the preview looks right, run it for real without /L: robocopy "C:\\Source" "D:\\Backup" /E /MT:16 /R:1 /W:1.',
+      'For an exact mirror backup, preview with /MIR /L first, check the deletions listed, then run robocopy "C:\\Source" "D:\\Backup" /MIR.',
+      'Read the summary table at the end — the Copied, Skipped and FAILED columns tell you whether everything arrived.',
+    ],
+    faqs: [
+      { q: 'What do robocopy exit codes mean?', a: 'Unlike most commands, robocopy codes 0 to 7 are success: 0 means nothing needed copying, 1 means files were copied, and combinations add flags for extras or mismatches. Code 8 or higher means some files failed, and 16 is a serious error such as a wrong path. Scripts should treat anything below 8 as OK.' },
+      { q: 'What is the difference between /E and /MIR?', a: '/E copies everything including empty folders but never deletes anything at the destination, so old files pile up. /MIR makes the destination an exact copy of the source, deleting extras — right for a backup mirror, wrong if the destination holds files you still need.' },
+      { q: 'Is robocopy better than xcopy or File Explorer?', a: 'Yes for large or repeated jobs. Robocopy skips unchanged files, retries busy files, copies in parallel with /MT, preserves timestamps, and can mirror deletions. Xcopy is a legacy tool Microsoft keeps for compatibility, and Explorer stops or asks questions mid-copy.' },
+      { q: 'Can robocopy copy files that are open in another program?', a: 'It retries them, and with /R:1 /W:1 it moves on quickly instead of hanging. Truly locked files such as an open Outlook PST still fail unless you use the /B backup mode from an administrator prompt with the right privileges.' },
+    ],
+    related: ['rename-file', 'map-network-drive', 'show-hidden-files', 'diskpart'],
+    updated: '2026-12-10',
+    powershell: { command: 'Copy-Item "C:\\Source" "D:\\Backup" -Recurse -Force', note: 'PowerShell Copy-Item handles simple recursive copies, but it has no mirror, dry-run or skip-unchanged logic — most admins still call robocopy from PowerShell for backups.' },
+    sampleOutput: '-------------------------------------------------------------------------------\n   ROBOCOPY     ::     Robust File Copy for Windows\n-------------------------------------------------------------------------------\n\n  Source : C:\\Source\\\n    Dest : D:\\Backup\\\n\n   Files : *.*\n Options : *.* /S /E /DCOPY:DA /COPY:DAT /R:1 /W:1\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :        12        12         0         0         0         0\n   Files :       248       248         0         0         0         0\n   Bytes :    1.24 g    1.24 g         0         0         0         0',
+    troubleshooting: [
+      { issue: 'ERROR 5 (0x00000005) Accessing Destination Directory — Access is denied.', fix: 'The destination is protected or read-only. Check folder permissions, or run Windows Terminal (Admin) and accept the UAC prompt.' },
+      { issue: 'The job hangs retrying one locked file forever.', fix: 'Add /R:1 /W:1 so robocopy retries once and moves on; the default is one million retries with 30-second waits.' },
+      { issue: 'Files were deleted from the backup unexpectedly.', fix: 'That is /MIR doing its job — it removes destination files that are gone from the source. Preview with /MIR /L next time, and use /E instead if you never want deletions.' },
+    ],
+    warning: '/MIR deletes files. If you swap the source and destination, robocopy will mirror the empty or wrong folder over your real data. Always run the exact command with /L first and read the list before removing /L.',
+    guiAlternative: 'Drag and drop in File Explorer for a one-off small folder, or use Windows Backup / File History in Settings for automatic versioned backups. Robocopy wins for large, scheduled or repeat copies where only changes should transfer.',
+  },
+  {
+    slug: 'reset-network',
+    name: 'netsh winsock reset',
+    task: 'Reset Network Settings',
+    command: 'netsh winsock reset',
+    admin: true,
+    category: 'Network',
+    seoTitle: 'How to Reset Network Settings in CMD — cmendm',
+    h1: 'How to reset network settings in CMD (netsh winsock reset)',
+    description: 'Reset network settings in Command Prompt on Windows 11 and 10 with netsh winsock reset, netsh int ip reset and ipconfig /flushdns to fix no-internet errors.',
+    intro: 'Run netsh winsock reset in an administrator Command Prompt, followed by netsh int ip reset and ipconfig /flushdns, then restart the PC to fully reset the Windows network stack. This sequence fixes stubborn no-internet, DNS and limited-connectivity errors on Windows 11 and Windows 10 when restarting the router and reconnecting Wi-Fi have not helped.',
+    howItWorks: 'Winsock is the Windows sockets layer that programs use to talk over TCP/IP; malware, VPN clients and broken antivirus filters can corrupt its catalog so every connection fails. The winsock reset rebuilds that catalog, netsh int ip reset rewrites the TCP/IP stack settings in the registry, and ipconfig /flushdns clears cached DNS answers. Releasing and renewing the IP address then asks the router DHCP server for a fresh lease, and a reboot loads the rebuilt stack cleanly.',
+    parts: [
+      { token: 'netsh', meaning: 'Network Shell, the built-in Windows tool for configuring network components.' },
+      { token: 'winsock reset', meaning: 'Rebuilds the Winsock catalog that apps use for TCP and UDP connections.' },
+      { token: 'netsh int ip reset', meaning: 'Resets the TCP/IP stack itself back to Microsoft defaults.' },
+      { token: 'ipconfig /flushdns', meaning: 'Clears the DNS resolver cache so stale or wrong DNS answers are forgotten.' },
+    ],
+    options: [
+      { option: 'ipconfig /release', does: 'Gives up the current IP address leased from the router before asking for a new one.' },
+      { option: 'ipconfig /renew', does: 'Requests a fresh IP address, gateway and DNS servers from the router DHCP server.' },
+      { option: 'netsh int ip reset resetlog.txt', does: 'Same TCP/IP reset, but writes a log file of every registry key it changed for troubleshooting.' },
+      { option: 'ipconfig /all', does: 'Shows the current IP address, gateway and DNS servers so you can verify the reset worked.' },
+    ],
+    steps: [
+      'Open Windows Terminal (Admin) or Command Prompt as administrator and accept the UAC prompt — every netsh reset command needs it.',
+      'Run ipconfig /release, then ipconfig /renew to get a fresh IP address from the router.',
+      'Run ipconfig /flushdns to clear the DNS cache.',
+      'Run netsh winsock reset, then netsh int ip reset. Ignore any "Access is denied" line for one registry key if the rest succeeds.',
+      'Restart the PC — the reset only takes full effect after a reboot — then reconnect to Wi-Fi and test a website.',
+    ],
+    faqs: [
+      { q: 'Do I really need to restart after netsh winsock reset?', a: 'Yes. Windows itself says "You must restart the computer in order to complete the reset." The rebuilt Winsock catalog and TCP/IP settings load at boot, so skipping the reboot leaves the old broken stack in memory.' },
+      { q: 'Will resetting the network remove my saved Wi-Fi passwords?', a: 'The CMD sequence above does not forget Wi-Fi networks or passwords. The Settings Network reset does remove saved Wi-Fi networks, VPN connections and virtual switches, so keep that as the heavier last resort.' },
+      { q: 'Can a VPN or antivirus break after a winsock reset?', a: 'Yes — VPN clients and some antivirus web shields install Winsock layered providers that the reset removes. If the VPN stops connecting afterwards, repair or reinstall the VPN app so it re-registers its components.' },
+      { q: 'My PC has a static IP. What happens after netsh int ip reset?', a: 'The reset returns the adapter to DHCP, so a manually set static IP, gateway and DNS servers are lost. Note them down with ipconfig /all first and re-enter them after the reboot if your network needs a fixed address.' },
+    ],
+    related: ['flush-dns', 'release-renew-ip', 'ping', 'nslookup'],
+    updated: '2026-12-10',
+    powershell: { command: 'Clear-DnsClientCache', note: 'PowerShell clears the DNS cache with Clear-DnsClientCache and restarts an adapter with Restart-NetAdapter, but there is no native PowerShell winsock reset — run the netsh commands from PowerShell (Admin) instead.' },
+    sampleOutput: 'C:\\>netsh winsock reset\n\nSuccessfully reset the Winsock Catalog.\nYou must restart the computer in order to complete the reset.\n\nC:\\>netsh int ip reset\nResetting Interface, OK!\nResetting Neighbor, OK!\nResetting Path, OK!\nResetting , OK!\nRestart the computer to complete this action.',
+    troubleshooting: [
+      { issue: '"The requested operation requires elevation."', fix: 'Command Prompt is not running as administrator. Close it, open Windows Terminal (Admin), accept the UAC prompt and run the commands again.' },
+      { issue: 'Resetting , failed. Access is denied.', fix: 'One protected registry key could not be rewritten, often due to antivirus software. The reset usually still works after reboot; if not, temporarily disable the antivirus shield and repeat.' },
+      { issue: 'Still no internet after the reset and reboot.', fix: 'Check whether other devices work on the same router, run ping 8.8.8.8 to separate a DNS problem from a connection problem, and update or reinstall the Wi-Fi or Ethernet driver in Device Manager.' },
+    ],
+    warning: 'A network reset removes custom settings: static IP addresses, manual DNS servers, and Winsock entries added by VPN and antivirus software. Note your current settings with ipconfig /all first, and be ready to repair your VPN client afterwards.',
+    guiAlternative: 'Open Settings > Network & internet > Advanced network settings > Network reset > Reset now. This GUI option is stronger than the CMD sequence — it reinstalls network adapters and forgets saved Wi-Fi networks and VPNs — so try the commands first.',
+  },
+  {
+    slug: 'windows-version',
+    name: 'winver',
+    task: 'Check Windows Version',
+    command: 'winver',
+    admin: false,
+    category: 'System Info',
+    seoTitle: 'How to Check Windows Version in CMD — cmendm',
+    h1: 'How to check your Windows version in CMD (winver)',
+    description: 'Check your Windows version, build and edition in Command Prompt: winver, ver and systeminfo on Windows 11 and 10, plus where to find 24H2 in Settings.',
+    intro: 'Run winver in Command Prompt to open the About Windows box showing your Windows edition, version (such as 24H2) and build number. For text you can copy, ver prints the build in the console and systeminfo lists the full OS name, version and install date on Windows 11 and Windows 10.',
+    howItWorks: 'Windows describes itself with three different numbers that are easy to confuse. The edition (Home, Pro, Enterprise) is the licence tier, the version (22H2, 23H2, 24H2) is the yearly feature update, and the build (for example 26100.2605) identifies the exact monthly update level. The winver dialog shows all three at a glance, while systeminfo reads the same data from the registry and WMI for scripting or support tickets.',
+    parts: [
+      { token: 'winver', meaning: 'Opens the About Windows dialog with edition, version and build. Works from CMD, Run and Search.' },
+      { token: 'ver', meaning: 'Prints the Windows build number as plain text inside Command Prompt.' },
+      { token: 'systeminfo', meaning: 'Lists OS name, OS version, build type, install date and much more hardware detail.' },
+    ],
+    options: [
+      { option: 'systeminfo | findstr /B /C:"OS Name" /C:"OS Version"', does: 'Filters systeminfo down to just the OS name and version lines — fast and copy-friendly.' },
+      { option: 'ver', does: 'One-line build check, for example Microsoft Windows [Version 10.0.26100.2605] on Windows 11 24H2.' },
+      { option: 'winver', does: 'Best for screenshots: shows edition, version, build and the Microsoft licence holder name.' },
+    ],
+    steps: [
+      'Open Command Prompt from the Start menu — no administrator rights needed.',
+      'Type winver and press Enter. Read the Version line (for example 24H2) and the OS Build line in the dialog.',
+      'For copyable text, run ver to get the build number in the console.',
+      'Run systeminfo | findstr /B /C:"OS Name" /C:"OS Version" if you also need the edition and install details.',
+      'Note the edition, version and build together when checking software requirements or talking to support.',
+    ],
+    faqs: [
+      { q: 'Why does ver say 10.0 when I am running Windows 11?', a: 'Microsoft kept the internal kernel version at 10.0 for compatibility, so Windows 11 builds report as 10.0.22000 and higher. A build of 22631 means Windows 11 23H2 and 26100 means 24H2, even though the text starts with 10.0.' },
+      { q: 'What is the difference between version, build and edition?', a: 'Edition is Home or Pro, version is the feature release such as 23H2 or 24H2, and build is the precise update level such as 26100.2605. Software requirements usually name a minimum version or build, while features like BitLocker depend on the edition.' },
+      { q: 'How do I check the Windows version on a PC that will not boot to the desktop?', a: 'From the recovery Command Prompt, ver reports the recovery environment, not the installed Windows. Instead run reg query "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion" against the offline registry, or check the DisplayVersion and CurrentBuild values there.' },
+      { q: 'Where do I find whether Windows is 64-bit?', a: 'systeminfo shows System Type as x64-based PC for 64-bit installs. In Settings > System > About it appears as System type: 64-bit operating system, x64-based processor. Almost all Windows 11 PCs are 64-bit, since Windows 11 has no 32-bit edition.' },
+    ],
+    related: ['system-info', 'serial-number', 'system-uptime', 'java-version'],
+    updated: '2026-12-10',
+    powershell: { command: 'Get-ComputerInfo | Select-Object WindowsProductName, WindowsVersion, OsBuildNumber', note: 'PowerShell returns the edition, version (such as 24H2) and build as structured data you can pipe into scripts or export.' },
+    sampleOutput: 'C:\\>ver\n\nMicrosoft Windows [Version 10.0.26100.2605]\n\nC:\\>systeminfo | findstr /B /C:"OS Name" /C:"OS Version"\nOS Name:                   Microsoft Windows 11 Pro\nOS Version:                10.0.26100 N/A Build 26100',
+    troubleshooting: [
+      { issue: 'winver does nothing when run from a script or remote session.', fix: 'winver opens a GUI dialog, so it cannot display in a non-interactive session. Use ver or systeminfo there instead.' },
+      { issue: 'systeminfo takes a long time or seems stuck.', fix: 'It also queries hotfixes and network adapters. Use the findstr filter above, or press Ctrl + C and run ver for just the build.' },
+      { issue: 'The version shows 22H2 but Windows Update says I am up to date.', fix: 'Your hardware or a safeguard hold may block the newer feature update. Check Settings > Windows Update for a message explaining the hold.' },
+    ],
+    warning: 'These commands are read-only and safe. Just be careful when sharing screenshots of winver or systeminfo publicly — they can show your registered name, PC name and product ID.',
+    guiAlternative: 'Open Settings > System > About to see the edition, version, OS build, install date and device specifications on one page, with a Copy button for support chats.',
+  },
+  {
+    slug: 'list-users',
+    name: 'net user',
+    task: 'List User Accounts',
+    command: 'net user',
+    admin: false,
+    category: 'Admin',
+    seoTitle: 'How to List User Accounts in CMD — cmendm',
+    h1: 'How to list user accounts in CMD (net user)',
+    description: 'List user accounts in Command Prompt on Windows 11 and 10 with net user: view one account, enable or disable, delete it, and tell local from Microsoft accounts.',
+    intro: 'Run net user in Command Prompt to list every local user account on the PC, including hidden built-in accounts. Adding a name, as in net user Mehwish, shows that account in detail, and with administrator rights the same command can enable, disable or delete accounts on Windows 11 and Windows 10.',
+    howItWorks: 'The net user command talks to the local Security Accounts Manager (SAM) database where Windows stores local accounts. With no arguments it lists them all; with a username it shows account status, password dates and group memberships. The /active switch enables or disables sign-in without deleting anything, while /delete removes the account. On a work PC joined to Active Directory, net user /domain queries the domain controller instead of the local machine.',
+    parts: [
+      { token: 'net', meaning: 'The classic Windows network and account administration command family.' },
+      { token: 'user', meaning: 'Selects the user-account subcommand of net.' },
+      { token: 'net user <name>', meaning: 'Shows full details for one account: active status, last logon, password expiry and groups.' },
+    ],
+    options: [
+      { option: 'net user <name> /active:no', does: 'Disables the account so it cannot sign in, without deleting its files. Use /active:yes to re-enable it. Needs administrator rights.' },
+      { option: 'net user <name> /delete', does: 'Deletes the local account permanently. The profile folder under C:\\Users usually remains but becomes inaccessible.' },
+      { option: 'net user <name> *', does: 'Prompts to set a new password for the account without showing it on screen.' },
+      { option: 'net user /domain', does: 'On an Active Directory PC, lists domain accounts from the domain controller instead of local ones.' },
+      { option: 'net localgroup administrators', does: 'Shows which accounts have administrator rights — check this before deleting or disabling anyone.' },
+    ],
+    steps: [
+      'Open Command Prompt from the Start menu. Listing accounts needs no administrator rights.',
+      'Run net user to see all local accounts, including Administrator, DefaultAccount and Guest.',
+      'Run net user <name> for details on one account, such as whether it is active and when the password was last set.',
+      'To disable an account, open Windows Terminal (Admin), accept the UAC prompt, and run net user <name> /active:no.',
+      'To remove an account for good, run net user <name> /delete from the same administrator prompt, then confirm with net user that it is gone.',
+    ],
+    faqs: [
+      { q: 'Why do I see Administrator, DefaultAccount and Guest accounts I never created?', a: 'Those are built-in Windows accounts. Administrator and Guest are disabled by default, DefaultAccount is used by the system, and WDAGUtilityAccount appears when Microsoft Defender Application Guard is enabled. Leave them in place; disabling is fine, deleting built-ins is not possible or wise.' },
+      { q: 'My Microsoft account is not listed under its email address. Why?', a: 'Windows creates a local profile name from the first part of the email, so mehwish@example.com may appear as a short local username. Run net user <name> and check Settings > Accounts to match the profile to the Microsoft account. net user manages the local side only.' },
+      { q: 'What is the difference between disabling and deleting a user?', a: 'Disabling with /active:no blocks sign-in but keeps the account, password and files, so it is reversible — ideal for a staff member on leave. Deleting removes the account permanently and orphans its profile folder, so back up C:\\Users\\<name> first.' },
+      { q: 'Can net user show accounts on a work or school PC?', a: 'net user alone shows local accounts on that PC. On a domain-joined machine, net user /domain lists Active Directory accounts, and net user <name> /domain shows one domain account — but changes there need domain admin rights and are normally done by IT.' },
+    ],
+    related: ['create-admin-account', 'reset-admin-password', 'query-user', 'run-as-administrator'],
+    updated: '2026-12-10',
+    powershell: { command: 'Get-LocalUser', note: 'PowerShell lists local accounts with Enabled status and last logon in a tidy table. Disable-LocalUser, Enable-LocalUser and Remove-LocalUser are the matching management cmdlets.' },
+    sampleOutput: 'C:\\>net user\n\nUser accounts for \\\\DESKTOP-PC\n\n-------------------------------------------------------------------------------\nAdministrator            DefaultAccount           Guest\nMehwish                  WDAGUtilityAccount\nThe command completed successfully.',
+    troubleshooting: [
+      { issue: 'System error 5 has occurred. Access is denied.', fix: 'Listing works for everyone, but /active, /delete and password changes need an administrator prompt. Open Windows Terminal (Admin) and accept the UAC prompt.' },
+      { issue: 'The user name could not be found.', fix: 'Use the local profile name exactly as net user lists it, not the Microsoft account email. Names with spaces need quotes: net user "John Smith".' },
+      { issue: 'A disabled account still shows on the sign-in screen.', fix: 'Restart the PC or wait for the sign-in screen to refresh. Confirm with net user <name> that Account active says No.' },
+    ],
+    warning: 'Deleting an account is permanent and can lock you out of its files, saved passwords and EFS-encrypted data. Never delete or disable the only administrator account on the PC, and back up the profile folder first.',
+    guiAlternative: 'Open Settings > Accounts > Other users to add, remove or change account types visually. On Windows Pro, Computer Management (lusrmgr.msc) shows the same local users and groups with enable/disable checkboxes.',
+  },
+  {
+    slug: 'show-hidden-files',
+    name: 'attrib',
+    task: 'Show Hidden Files',
+    command: 'attrib -h -r -s /s /d *.*',
+    admin: false,
+    category: 'Disk & Files',
+    seoTitle: 'How to Show Hidden Files in CMD — cmendm',
+    h1: 'How to show hidden files in CMD (attrib)',
+    description: 'Show hidden files in Command Prompt on Windows 11 and 10 with attrib -h -r -s /s /d, recover files hidden by a USB shortcut virus, plus H/R/S/A attributes.',
+    intro: 'Run attrib -h -r -s /s /d *.* inside a folder in Command Prompt to remove the hidden, read-only and system attributes from every file and subfolder there. This is the classic fix when a USB shortcut virus hides all your real files on a pendrive and leaves only shortcut icons behind on Windows 11 and Windows 10.',
+    howItWorks: 'Every file in Windows carries attribute flags: H for hidden, R for read-only, S for system and A for archive (changed since last backup). File Explorer hides H files by default and always hides S files, which malware abuses by setting H and S on your documents and replacing them with infected shortcuts. The attrib command clears those flags in bulk: minus removes an attribute, /s applies it through all subfolders and /d includes the folders themselves.',
+    parts: [
+      { token: 'attrib', meaning: 'The built-in command that displays and changes file attributes.' },
+      { token: '-h -r -s', meaning: 'Clears the hidden, read-only and system flags so files become visible and editable again.' },
+      { token: '/s', meaning: 'Applies the change to matching files in the current folder and all subfolders.' },
+      { token: '/d', meaning: 'Also processes folders themselves, not just files — needed when whole folders were hidden.' },
+      { token: '*.*', meaning: 'Matches every file. Replace with a name like *.docx to unhide only documents.' },
+    ],
+    options: [
+      { option: 'attrib', does: 'With no switches, lists the current attributes of files in the folder so you can see which flags are set.' },
+      { option: 'dir /a', does: 'Lists all files including hidden and system ones without changing anything — a safe first look.' },
+      { option: '+h +s', does: 'Sets hidden and system again, the reverse operation, if you want to re-hide a folder afterwards.' },
+      { option: 'attrib -h -s "My Folder" /d', does: 'Unhides one specific folder by name; quotes handle spaces in the folder name.' },
+    ],
+    steps: [
+      'Plug in the USB drive and scan it first: right-click the drive in File Explorer and choose Scan with Microsoft Defender, deleting any shortcut (.lnk) malware it finds.',
+      'Open Command Prompt and switch to the USB drive, for example type E: and press Enter. Confirm the letter in File Explorer first.',
+      'Run dir /a to confirm your real files are still there, hidden, before changing anything.',
+      'Run attrib -h -r -s /s /d *.* and wait for the prompt to return — large drives can take a minute.',
+      'Open the drive in File Explorer: your files and folders should be visible again. Delete any leftover shortcut icons you do not recognise.',
+    ],
+    faqs: [
+      { q: 'My USB shows only shortcuts and my files are gone. Are they deleted?', a: 'Usually not. Shortcut-virus malware sets the hidden and system attributes on your real files and puts infected .lnk shortcuts in their place. Scan with Microsoft Defender first, then attrib -h -r -s /s /d *.* on that drive makes the originals visible again.' },
+      { q: 'What do the H, R, S and A attributes actually mean?', a: 'H hides the file from normal Explorer views, S marks it as an operating-system file (hidden even more strongly), R makes it read-only so apps cannot modify it, and A is the archive flag backup tools use to track changed files. Clearing H and S is what unhides; clearing R also makes files editable again.' },
+      { q: 'Is it safe to run attrib -h -r -s on my C: drive?', a: 'No — never run it from the root of C:. Unhiding every system file clutters Explorer, and clearing read-only flags on Windows files can break updates and security. Run it only inside the specific folder or USB drive you are recovering.' },
+      { q: 'The files reappear but turn hidden again after I reopen the drive. Why?', a: 'The malware is still active on the PC or the drive and re-applies the attributes. Run a full Microsoft Defender scan, remove the .lnk shortcuts and any autorun.inf on the USB, then repeat the attrib command.' },
+    ],
+    related: ['diskpart', 'check-disk', 'rename-file', 'robocopy'],
+    updated: '2026-12-10',
+    powershell: { command: 'Get-ChildItem -Force -Recurse', note: 'PowerShell lists hidden and system items with Get-ChildItem -Force. Clearing attributes in bulk is still easier with attrib, which also runs fine inside PowerShell.' },
+    sampleOutput: 'E:\\>dir /a\n Volume in drive E is KINGSTON\n Directory of E:\\\n\n10/12/2026  09:41 AM    <DIR>          Documents\n10/12/2026  09:41 AM    <DIR>          Photos\n10/12/2026  09:41 AM             1,024 Documents.lnk\n               1 File(s)          1,024 bytes\n               2 Dir(s)   12,884,901,888 bytes free',
+    troubleshooting: [
+      { issue: 'Access denied for some files during attrib.', fix: 'Those files are in use or protected. Close programs using the drive, and run Command Prompt as administrator if it is a system folder you own. A few denied system files on a USB can be ignored.' },
+      { issue: 'attrib runs but Explorer still does not show the files.', fix: 'Press F5 to refresh Explorer, and check you ran the command on the correct drive letter. Run dir /a to verify the attributes actually cleared.' },
+      { issue: 'Only shortcuts are visible and dir /a shows nothing else.', fix: 'The files may genuinely be deleted or the drive is failing. Stop writing to the drive, check its health, and consider file-recovery software before formatting it with DiskPart.' },
+    ],
+    warning: 'Only run attrib -h -r -s /s /d inside the folder or USB drive you are recovering — never from C:\\ root. And scan a shortcut-virus drive with Microsoft Defender before opening anything on it, or you may reinfect the PC.',
+    guiAlternative: 'In File Explorer, open the View menu (Windows 11: View > Show > Hidden items) or Folder Options > View > Show hidden files, folders, and drives. That reveals H files, but S-flagged files stay hidden until you also untick Hide protected operating system files — attrib clears both at once.',
+  },
+  {
+    slug: 'nslookup',
+    name: 'nslookup',
+    task: 'Check DNS Records',
+    command: 'nslookup example.com',
+    admin: false,
+    category: 'Network',
+    seoTitle: 'How to Use Nslookup in CMD (DNS) — cmendm',
+    h1: 'How to check DNS records in CMD (nslookup)',
+    description: 'Check DNS records in Command Prompt on Windows 11 and 10 with nslookup: MX, TXT, NS and PTR lookups, query 8.8.8.8 or 1.1.1.1 directly, and bypass DNS cache.',
+    intro: 'Run nslookup example.com in Command Prompt to see which IP address DNS returns for a domain, and nslookup -type=MX example.com to check its mail records. Nslookup queries a DNS server directly, so it bypasses the Windows DNS cache and the hosts file — exactly what you want when a website works for everyone else but not for you.',
+    howItWorks: 'DNS translates domain names into IP addresses and stores other record types: A and AAAA for addresses, MX for mail servers, TXT for verification and SPF records, NS for the authoritative name servers and PTR for reverse lookups. Nslookup sends a query over UDP port 53 (falling back to TCP for large answers) to your configured DNS server, or to one you name such as Google Public DNS 8.8.8.8 or Cloudflare 1.1.1.1. Comparing answers from two servers tells you whether a DNS change has propagated or your local resolver is serving stale data.',
+    parts: [
+      { token: 'nslookup', meaning: 'The built-in DNS lookup tool in Windows, inherited from classic Unix networking utilities.' },
+      { token: 'example.com', meaning: 'The domain name to look up. Replace it with the site or hostname you are checking.' },
+      { token: '-type=MX', meaning: 'Asks for a specific record type instead of the default address records.' },
+      { token: '8.8.8.8', meaning: 'Optional DNS server to ask directly, bypassing the server your router or ISP assigned.' },
+    ],
+    options: [
+      { option: 'nslookup -type=MX example.com', does: 'Shows the mail servers for the domain with their priority numbers — the first check when email bounces.' },
+      { option: 'nslookup -type=TXT example.com', does: 'Shows TXT records such as SPF, DKIM and site-verification strings.' },
+      { option: 'nslookup -type=NS example.com', does: 'Lists the authoritative name servers that hold the official DNS records for the domain.' },
+      { option: 'nslookup example.com 1.1.1.1', does: 'Asks Cloudflare DNS (1.1.1.1) instead of your default server; use 8.8.8.8 for Google Public DNS.' },
+      { option: 'nslookup 8.8.8.8', does: 'Reverse lookup: given an IP address, returns its PTR hostname, here dns.google.' },
+    ],
+    steps: [
+      'Open Command Prompt from the Start menu — nslookup needs no administrator rights.',
+      'Run nslookup example.com with your domain to see the DNS server answering and the IP addresses returned.',
+      'Check a specific record with nslookup -type=MX example.com (or TXT, NS, AAAA) as needed.',
+      'Compare against a public resolver: nslookup example.com 8.8.8.8 and nslookup example.com 1.1.1.1.',
+      'If public DNS is correct but your default server is wrong, run ipconfig /flushdns and check the DNS settings on your router or adapter.',
+    ],
+    faqs: [
+      { q: 'Why does nslookup show a different IP than ping for the same site?', a: 'Ping uses the Windows resolver, which checks the local DNS cache and the hosts file first, while nslookup asks the DNS server directly and ignores both. A mismatch usually means a stale cache entry or a hosts-file override — flush with ipconfig /flushdns.' },
+      { q: 'What does "Non-authoritative answer" mean?', a: 'It simply means the answer came from a caching resolver such as your router, ISP, 8.8.8.8 or 1.1.1.1 rather than from the domain authoritative name servers. It is normal and not an error; query the NS servers directly if you need the official record.' },
+      { q: 'How do I check whether a DNS change has propagated?', a: 'Query several resolvers — your default server, 8.8.8.8 and 1.1.1.1 — and compare. When all three return the new value, propagation is effectively complete. Differences are normal while old records expire based on their TTL.' },
+      { q: 'Can nslookup check records for an internal office server?', a: 'Yes, if your PC uses the office or Active Directory DNS server, internal names resolve normally. Querying 8.8.8.8 for an internal hostname will fail because public DNS knows nothing about your private network.' },
+    ],
+    related: ['flush-dns', 'ping', 'traceroute', 'ip-address'],
+    updated: '2026-12-10',
+    powershell: { command: 'Resolve-DnsName example.com -Type MX -Server 8.8.8.8', note: 'PowerShell Resolve-DnsName returns structured records you can filter and export, and supports the same record types and custom DNS servers as nslookup.' },
+    sampleOutput: 'C:\\>nslookup example.com 8.8.8.8\nServer:  dns.google\nAddress:  8.8.8.8\n\nNon-authoritative answer:\nName:    example.com\nAddresses:  2606:2800:21f:cb07:6820:80da:af6b:8b2c\n          93.184.215.14',
+    troubleshooting: [
+      { issue: '*** UnKnown can not find example.com: Non-existent domain', fix: 'That is NXDOMAIN: the name does not exist in DNS. Check the spelling, and confirm the domain is registered and its records were actually created.' },
+      { issue: 'DNS request timed out. timeout was 2 seconds.', fix: 'The DNS server did not answer — often a firewall blocking UDP port 53, a dead router resolver, or no internet at all. Try nslookup example.com 8.8.8.8 to isolate whether your default server is the problem.' },
+      { issue: 'Server failed (SERVFAIL) for one domain only.', fix: 'The domain authoritative name servers are misconfigured or unreachable. Check the NS records with -type=NS; the fix belongs to the domain owner or hosting provider, not your PC.' },
+    ],
+    warning: 'Nslookup is read-only and safe to run. Just remember that querying a public resolver such as 8.8.8.8 reveals the domain names you look up to that provider, and internal company hostnames should only be queried against your office DNS server.',
+    guiAlternative: 'There is no built-in Windows GUI for DNS records. Settings > Network & internet shows which DNS server your adapter uses, and online DNS checker tools can show global propagation, but nslookup remains the direct local test.',
+  }
+);
+
+// --- 2026-12-10 audit pass (owner: maximum traffic): 4 more guides ---
+commands.push(
+  {
+    slug: 'gpupdate',
+    name: 'GPUpdate',
+    task: 'Force a Group Policy update right now',
+    command: 'gpupdate /force',
+    admin: false,
+    category: 'Admin',
+    intro: 'The command to force a Group Policy update is gpupdate /force. Run the command in Command Prompt on Windows 11 or Windows 10 and Windows reapplies every computer and user policy from the domain controller immediately, instead of waiting for the next background refresh.',
+    howItWorks: 'On a domain-joined PC, Windows normally refreshes Group Policy in the background about every 90 minutes, with a random offset so domain controllers are not flooded at once. gpupdate contacts a domain controller in Active Directory, reads the Group Policy Objects (GPOs) linked to the computer and user accounts, and applies any settings that changed. The /force switch reapplies all policy settings, even ones Windows thinks are already up to date, which fixes settings that drifted or were changed locally. Some policies, such as software installation and certain security settings, only apply at startup or logon, so gpupdate may ask for a restart or logoff to finish.',
+    parts: [
+      { token: 'gpupdate', meaning: 'The built-in Windows utility that refreshes Group Policy settings for the computer and the signed-in user' },
+      { token: '/force', meaning: 'Reapplies every policy setting, not only the settings that changed since the last refresh' },
+      { token: '/target:computer', meaning: 'Updates computer policies only, skipping the user policies' },
+      { token: '/target:user', meaning: 'Updates user policies only, skipping the computer policies' },
+      { token: 'gpresult /r', meaning: 'A separate command that reports which GPOs actually applied, used to verify the update worked' },
+    ],
+    options: [
+      { option: 'gpupdate', does: 'Applies only the policy settings that changed since the last refresh — faster than /force' },
+      { option: 'gpupdate /target:computer', does: 'Refreshes computer policies only; run Command Prompt as administrator for full effect' },
+      { option: 'gpupdate /target:user', does: 'Refreshes user policies only, such as drive mappings and desktop restrictions' },
+      { option: 'gpupdate /force /boot', does: 'Forces the update, then restarts the PC if a policy needs a restart to apply' },
+      { option: 'gpupdate /force /logoff', does: 'Forces the update, then logs the user off if a policy needs a fresh logon to apply' },
+      { option: 'gpresult /r', does: 'Shows the applied GPOs for the user and computer, plus the last time policy was applied' },
+    ],
+    steps: [
+      'Open Command Prompt (Windows + R, type cmd, press Enter). No administrator rights are needed for a normal refresh, but Windows Terminal (Admin) helps when computer policies must change.',
+      'Type gpupdate /force and press Enter.',
+      'Wait while Windows contacts the domain controller — the update usually finishes in under a minute on the office network or VPN.',
+      'Read the result lines: "Computer Policy update has completed successfully" and "User Policy update has completed successfully".',
+      'If gpupdate asks for a restart or logoff, save open work and answer Y so the remaining policies apply.',
+      'Verify the result with gpresult /r and check that the expected GPO names appear under Applied Group Policy Objects.',
+    ],
+    faqs: [
+      { q: 'What is the difference between gpupdate and gpupdate /force?', a: 'Plain gpupdate applies only policy settings that changed since the last refresh. gpupdate /force reapplies every setting in every GPO, which also repairs settings that were changed locally on the PC. Use /force when a setting looks correct in the GPO but wrong on the machine.' },
+      { q: 'Do I need administrator rights to run gpupdate?', a: 'No. Any signed-in user can run gpupdate /force in Command Prompt on Windows 11 and Windows 10, and user policies refresh without a UAC prompt. Refreshing computer policies fully works best from an elevated prompt, such as Windows Terminal (Admin).' },
+      { q: 'Why does gpupdate ask me to restart or log off?', a: 'Some Group Policy settings only process at computer startup or user logon — software installation, folder redirection, and certain security policies are common examples. gpupdate applies everything it can immediately and prompts for a restart or logoff only for the settings that must wait.' },
+      { q: 'Does gpupdate do anything on a home PC that is not on a domain?', a: 'Very little. gpupdate still runs and reports success, but with no domain controller to contact it only reapplies the local policy stored on the PC. The GPOs from Active Directory exist only on domain-joined work PCs. Local policies are edited in the Local Group Policy Editor (gpedit.msc) on Windows 11 and Windows 10 Pro editions; the Home edition has no Group Policy Editor.' },
+    ],
+    related: ['system-info', 'whoami-hostname', 'query-user', 'list-users'],
+    updated: '2026-12-10',
+    seoTitle: 'How to Run GPUpdate in CMD (Windows 11 & 10) — cmendm',
+    h1: 'How to Force a Group Policy Update with GPUpdate in CMD',
+    description: 'Run gpupdate /force in Command Prompt on Windows 11 and Windows 10 to refresh Group Policy now, verify with gpresult /r, and fix common update errors.',
+    powershell: { command: 'Invoke-GPUpdate -Force', note: 'Invoke-GPUpdate comes with the RSAT Group Policy module and can also target remote computers with -Computer. Add -RandomDelayInMinutes 0 to skip the built-in random delay on remote machines.' },
+    sampleOutput: 'C:\\> gpupdate /force\nUpdating policy...\n\nComputer Policy update has completed successfully.\n\nUser Policy update has completed successfully.',
+    troubleshooting: [
+      { issue: 'gpupdate succeeds but the new setting does not appear', fix: 'Run gpresult /r and confirm the GPO is listed under Applied Group Policy Objects. If the GPO is missing, the computer or user account may sit in the wrong organizational unit, or security filtering may exclude the account — both are fixed by the domain administrator in the Group Policy Management Console.' },
+      { issue: '"The processing of Group Policy failed" or the domain controller cannot be contacted', fix: 'Check the network first: connect to the office network or VPN, then run ipconfig /all and confirm the DNS server points to the domain DNS. A wrong DNS server is the most common reason a PC cannot find a domain controller.' },
+      { issue: 'gpupdate finishes but asks for a restart every time', fix: 'A policy that processes only at startup, such as software installation, keeps requesting the restart until the PC actually restarts once. Save open work, restart, and run gpupdate /force again to confirm the prompt is gone.' },
+    ],
+    warning: 'The /boot and /logoff switches restart the PC or log the user off without further warning when a policy requires it. Save open work before using them, and never add them to a script running on a machine someone else is using.',
+    guiAlternative: 'Windows Settings has no Group Policy refresh button. Signing out and back in refreshes user policies, and restarting refreshes computer policies. Domain administrators can also right-click an organizational unit in the Group Policy Management Console (RSAT) and choose Group Policy Update to push a refresh to every PC in it.',
+  },
+  {
+    slug: 'whoami-hostname',
+    name: 'Whoami & Hostname',
+    task: 'Find your current username and computer name',
+    command: 'whoami && hostname',
+    admin: false,
+    category: 'System Info',
+    intro: 'The command to see your current username and computer name is whoami && hostname. Run the command in Command Prompt on Windows 11 or Windows 10 and the first line shows the signed-in account, while the second line shows the name of the PC.',
+    howItWorks: 'whoami asks Windows which account the current session runs under and prints the name in DOMAIN\\username form. On a work PC the prefix is the Active Directory domain; on a home PC the prefix is the computer name itself, which marks a local account. hostname prints the NetBIOS computer name that other devices on the network use to reach the PC. The same two values live in the %USERNAME% and %COMPUTERNAME% environment variables, which scripts and batch files read.',
+    parts: [
+      { token: 'whoami', meaning: 'Prints the account name of the current session, such as CONTOSO\\alex or DESKTOP-7K2P9QX\\alex' },
+      { token: '&&', meaning: 'Runs the second command only after the first one finishes successfully' },
+      { token: 'hostname', meaning: 'Prints the computer name of the PC, the name shown in Settings and on the network' },
+      { token: '%USERNAME%', meaning: 'Environment variable holding the username alone, without the domain or PC prefix' },
+      { token: '%COMPUTERNAME%', meaning: 'Environment variable holding the computer name, matching the hostname output' },
+    ],
+    options: [
+      { option: 'whoami /user', does: 'Shows the username together with the account SID, the unique security identifier Windows uses internally' },
+      { option: 'whoami /groups', does: 'Lists every security group the account belongs to, including Administrators and domain groups' },
+      { option: 'whoami /priv', does: 'Lists the privileges held by the current session, such as SeShutdownPrivilege' },
+      { option: 'whoami /fqdn', does: 'Shows the fully qualified distinguished name of the account in Active Directory (domain PCs only)' },
+      { option: 'echo %USERNAME%', does: 'Prints just the username, handy inside batch files and scripts' },
+      { option: 'echo %COMPUTERNAME%', does: 'Prints just the computer name from the environment variable' },
+    ],
+    steps: [
+      'Open Command Prompt (Windows + R, type cmd, press Enter). Administrator rights are not needed.',
+      'Type whoami && hostname and press Enter.',
+      'Read the first line for the account: the part before the backslash is the domain or PC name, the part after it is the username.',
+      'Read the second line for the computer name — support teams ask for this name to find the PC on the network.',
+      'Run whoami /user when a form or script asks for the account SID, and whoami /groups to check group membership.',
+    ],
+    faqs: [
+      { q: 'What does the part before the backslash in whoami mean?', a: 'The prefix shows where the account lives. A company domain name such as CONTOSO means a domain account managed in Active Directory. The computer name as prefix means a local account stored on the PC itself. The username after the backslash is the same either way.' },
+      { q: 'Is hostname the same as the computer name in Settings?', a: 'Yes. hostname prints the same device name shown under Settings, System, About on Windows 11 and Windows 10. After renaming the PC, restart once so hostname, the network name, and Settings all agree.' },
+      { q: 'What is the SID shown by whoami /user?', a: 'The SID (security identifier) is the unique number Windows assigns to every account, in the form S-1-5-21-... . Permissions and registry keys reference the SID, so the SID stays valid even after the username is renamed. Administrators use the SID to match accounts across systems.' },
+      { q: 'Why does whoami show a different name than the sign-in screen?', a: 'The sign-in screen shows the display name, such as a full name or Microsoft account name, while whoami shows the underlying account username. For Microsoft accounts the local username is often a shortened form of the email address. Both names belong to the same account.' },
+    ],
+    related: ['list-users', 'query-user', 'system-info', 'environment-variable'],
+    updated: '2026-12-10',
+    seoTitle: 'Find Username & PC Name in CMD (Windows 11 & 10) — cmendm',
+    h1: 'How to Find Your Username and Computer Name with Whoami & Hostname',
+    description: 'Use whoami and hostname in Command Prompt on Windows 11 and Windows 10 to find your username, computer name, account SID, and group membership in seconds.',
+    powershell: { command: '$env:USERNAME; $env:COMPUTERNAME', note: 'PowerShell also runs whoami and hostname directly. For the full domain account name, [System.Security.Principal.WindowsIdentity]::GetCurrent().Name returns the same value as whoami.' },
+    sampleOutput: 'C:\\> whoami && hostname\ncontoso\\alex\nDESKTOP-7K2P9QX',
+    troubleshooting: [
+      { issue: 'whoami shows the PC name instead of the company domain', fix: 'The session is signed in with a local account, not the domain account. Sign out and sign in with the domain username (DOMAIN\\username) or work email, then run whoami again to confirm the prefix changed.' },
+      { issue: 'hostname still shows the old name after renaming the PC', fix: 'Windows applies a new computer name fully only after a restart. Restart the PC, then run hostname again — the output, Settings, and the network name will match.' },
+      { issue: 'whoami /groups prints a very long list', fix: 'A long list is normal on domain PCs, where the account inherits many Active Directory groups. Pipe the output to findstr to search it, for example whoami /groups | findstr /i admin to check administrator membership.' },
+    ],
+    guiAlternative: 'Open Settings, System, About to see the device name, and Settings, Accounts, Your info to see the signed-in account. The command line is faster when a support agent asks for both values, and only whoami /user shows the SID.',
+  },
+  {
+    slug: 'basic-file-commands',
+    name: 'Basic File Commands',
+    task: 'List, navigate, copy, move, rename and delete files and folders',
+    command: 'dir',
+    admin: false,
+    category: 'Disk & Files',
+    intro: 'The basic file commands in CMD are dir, cd, mkdir, copy, move, del, ren, tree and type. Start with dir in Command Prompt on Windows 11 or Windows 10 to list the files in the current folder, then use the rest of the set to navigate folders and copy, move, rename or delete files without opening File Explorer.',
+    howItWorks: 'Command Prompt always works inside one current folder, shown in the prompt, and every file command acts on that folder unless a full path is given. Relative paths such as Documents\\report.txt start from the current folder, while absolute paths such as C:\\Users\\Alex\\Documents start from the drive root. Wildcards widen a command: * matches any characters, so *.txt means every text file in the folder. Paths with spaces need double quotes, for example cd "My Documents", or Windows reads each word as a separate argument.',
+    parts: [
+      { token: 'dir / cd', meaning: 'dir lists the files and folders in the current folder; cd changes the current folder (cd .. moves up one level)' },
+      { token: 'mkdir / rd', meaning: 'mkdir creates a new folder; rd removes an empty folder (rd /s removes a folder with everything inside)' },
+      { token: 'copy / move', meaning: 'copy duplicates a file to a new location; move relocates a file or folder and removes the original' },
+      { token: 'del', meaning: 'Deletes one or more files permanently — deleted files do not go to the Recycle Bin' },
+      { token: 'ren', meaning: 'Renames a file or folder in place: ren old.txt new.txt' },
+      { token: 'tree / type', meaning: 'tree draws the folder structure as a diagram; type prints the contents of a text file in the window' },
+    ],
+    options: [
+      { option: 'dir /a', does: 'Lists all files including hidden and system files that plain dir hides' },
+      { option: 'dir /s /b', does: 'Lists files in the current folder and every subfolder, bare format with full paths only' },
+      { option: 'dir /p', does: 'Pauses after each screenful of a long listing; press any key to continue' },
+      { option: 'copy /y file.txt D:\\Backup\\', does: 'Copies and overwrites an existing destination file without asking for confirmation' },
+      { option: 'del /p *.tmp', does: 'Asks for confirmation before deleting each matching file — a safe way to learn del' },
+      { option: 'rd /s /q OldFolder', does: 'Deletes a folder with all contents quietly, with no confirmation prompt' },
+    ],
+    steps: [
+      'Open Command Prompt (Windows + R, type cmd, press Enter) and run dir to see the files in the current folder.',
+      'Move into a folder with cd Documents, or use a full path such as cd C:\\Users\\Alex\\Documents. cd .. goes back up one level.',
+      'Create a folder with mkdir Reports, then copy a file into it with copy report.txt Reports\\.',
+      'Rename a file with ren report.txt report-final.txt, and check the result with dir.',
+      'Move a file with move report-final.txt Reports\\, and view a text file without opening an editor with type Reports\\report-final.txt.',
+      'Delete a file with del old-notes.txt only after checking the name with dir — the deletion is permanent.',
+    ],
+    faqs: [
+      { q: 'What is the difference between del and rd?', a: 'del deletes files, while rd (rmdir) removes folders. Plain rd only removes an empty folder; rd /s deletes the folder together with every file and subfolder inside it. Neither command uses the Recycle Bin.' },
+      { q: 'What is the difference between copy and move?', a: 'copy leaves the original file in place and creates a duplicate at the destination. move relocates the file, so only one copy exists afterwards. On the same drive, move is instant because Windows only updates the folder entry.' },
+      { q: 'Why does cd fail on a folder with spaces in the name?', a: 'Command Prompt splits the line at spaces, so cd My Documents looks for a folder called My. Wrap the path in double quotes — cd "My Documents" — and the same rule applies to copy, move, del and ren.' },
+      { q: 'Can I undo a file deleted with del?', a: 'No. Files deleted with del or rd /s bypass the Recycle Bin and cannot be restored from Windows. Recovery needs a backup, File History, or a previous version of the folder. Run dir first and read the exact filename before deleting.' },
+    ],
+    related: ['rename-file', 'robocopy', 'show-hidden-files', 'diskpart'],
+    updated: '2026-12-10',
+    seoTitle: 'Basic File Commands in CMD (Windows 11 & 10) — cmendm',
+    h1: 'Basic File Commands in CMD: dir, cd, copy, move, del and More',
+    description: 'Learn the basic CMD file commands for Windows 11 and Windows 10: dir, cd, mkdir, copy, move, del, ren, tree and type, with switches and safe examples.',
+    powershell: { command: 'Get-ChildItem', note: 'PowerShell keeps dir, cd, copy, move, del and type as aliases for Get-ChildItem, Set-Location, Copy-Item, Move-Item, Remove-Item and Get-Content, so the same habits work in both shells.' },
+    sampleOutput: 'C:\\Users\\Alex\\Documents> dir\n Volume in drive C is Windows\n Directory of C:\\Users\\Alex\\Documents\n\n10/12/2026  09:14 AM    <DIR>          Reports\n10/12/2026  09:02 AM             4,812 report.txt\n10/12/2026  08:47 AM            18,204 notes.txt\n               2 File(s)         23,016 bytes\n               1 Dir(s)  128,450,240,512 bytes free',
+    troubleshooting: [
+      { issue: '"The system cannot find the path specified"', fix: 'The folder name or path is wrong, or a path with spaces is missing double quotes. Run dir to see the exact names in the current folder, then retry with the quoted full path, for example cd "C:\\Users\\Alex\\My Documents".' },
+      { issue: '"Access is denied" when copying, moving or deleting', fix: 'The file is open in another program, or the folder needs administrator rights. Close the program using the file first. For protected system folders, open Windows Terminal (Admin) and approve the UAC prompt, but avoid deleting files inside C:\\Windows unless the exact file is known to be safe.' },
+      { issue: '"Could Not Find" after a del or copy command', fix: 'No file matches the name or wildcard pattern in the current folder. Run dir with the same pattern first, such as dir *.tmp, to preview exactly which files the command will touch.' },
+    ],
+    warning: 'del and rd /s delete permanently — nothing goes to the Recycle Bin and there is no undo. Always run dir with the same pattern first, double-check the folder in the prompt, and be extra careful with wildcards such as del *.* and with rd /s on a path typed from memory.',
+    guiAlternative: 'File Explorer does the same jobs with the mouse: open folders by double-clicking, create folders with right-click, New, Folder, and copy, move, rename or delete from the right-click menu. Explorer deletions go to the Recycle Bin, which makes Explorer the safer choice while learning.',
+  },
+  {
+    slug: 'ipconfig',
+    name: 'Ipconfig',
+    task: 'View and refresh your IP configuration',
+    command: 'ipconfig',
+    admin: false,
+    category: 'Network',
+    intro: 'The command to view your IP configuration is ipconfig. Run ipconfig in Command Prompt on Windows 11 or Windows 10 to see the IPv4 address, subnet mask and default gateway of every network adapter, and add switches such as /all, /flushdns, /release and /renew to inspect or refresh the connection.',
+    howItWorks: 'ipconfig reads the TCP/IP settings Windows holds for each network adapter — Ethernet, Wi-Fi and virtual adapters. Most home and office PCs receive an IPv4 address, subnet mask, default gateway and DNS server addresses automatically from a DHCP server, usually the router. Plain ipconfig shows the essentials, while ipconfig /all adds the MAC (physical) address, DHCP server, DNS servers and lease times. The /release and /renew switches hand the address back to the DHCP server and request a fresh one, and /flushdns clears the DNS resolver cache.',
+    parts: [
+      { token: 'ipconfig', meaning: 'The Windows IP configuration utility; with no switches it lists the address, subnet mask and gateway per adapter' },
+      { token: '/all', meaning: 'Full detail for every adapter: MAC address, DHCP status, DNS servers, lease obtained and expiry times' },
+      { token: 'IPv4 Address', meaning: 'The address of the PC on the local network, such as 192.168.1.42, assigned by the router through DHCP' },
+      { token: 'Default Gateway', meaning: 'The router address that traffic leaves through to reach the internet, such as 192.168.1.1' },
+      { token: 'DNS Servers', meaning: 'The servers that translate website names into IP addresses, shown by ipconfig /all' },
+      { token: 'DHCP Enabled', meaning: 'Yes means the adapter gets its address automatically; No means a static address was set by hand' },
+    ],
+    options: [
+      { option: 'ipconfig /all', does: 'Shows complete configuration for all adapters, including MAC address, DHCP and DNS servers' },
+      { option: 'ipconfig /flushdns', does: 'Clears the DNS resolver cache so website names are looked up fresh' },
+      { option: 'ipconfig /release', does: 'Releases the current DHCP address — the connection drops until a new address is obtained' },
+      { option: 'ipconfig /renew', does: 'Requests a fresh IP address and settings from the DHCP server or router' },
+      { option: 'ipconfig /displaydns', does: 'Lists the DNS records currently stored in the local resolver cache' },
+      { option: 'ipconfig /registerdns', does: 'Refreshes DHCP leases and re-registers the PC name and address with the DNS server' },
+    ],
+    steps: [
+      'Open Command Prompt (Windows + R, type cmd, press Enter). Administrator rights are not needed for ipconfig.',
+      'Type ipconfig and press Enter, then find the adapter in use — usually "Wireless LAN adapter Wi-Fi" or "Ethernet adapter Ethernet".',
+      'Read the IPv4 Address for the PC address on the local network and the Default Gateway for the router address.',
+      'Run ipconfig /all when DNS servers, the MAC address, or DHCP lease details are needed.',
+      'To refresh a stuck connection, run ipconfig /release followed by ipconfig /renew, then ipconfig /flushdns to clear cached DNS records.',
+    ],
+    faqs: [
+      { q: 'What is the difference between ipconfig and ipconfig /all?', a: 'Plain ipconfig shows the IPv4 address, subnet mask and default gateway for each adapter. ipconfig /all adds the MAC (physical) address, host name, DHCP server, DNS servers, and lease times. Support teams usually ask for ipconfig /all because the DNS and DHCP lines reveal most configuration faults.' },
+      { q: 'Why does my IPv4 address start with 169.254?', a: 'An address starting with 169.254 is an APIPA self-assigned address. Windows uses it when the adapter cannot reach a DHCP server, which means the router did not answer. Check the cable or Wi-Fi connection, restart the router, then run ipconfig /release and ipconfig /renew.' },
+      { q: 'What do IPv4 and IPv6 addresses in ipconfig mean?', a: 'IPv4 is the classic four-part address such as 192.168.1.42 used on local networks. IPv6 is the newer, longer address format, and link-local IPv6 addresses starting with fe80 appear on every adapter. For home troubleshooting, the IPv4 address and default gateway are the lines that matter.' },
+      { q: 'Is ipconfig /release safe to run?', a: 'Yes, on a PC in front of you: the connection drops for a few seconds and ipconfig /renew requests a fresh address from the router. Avoid /release on a remote session or server, because the connection carrying the session ends and /renew cannot be typed afterwards.' },
+    ],
+    related: ['ip-address', 'flush-dns', 'release-renew-ip', 'reset-network'],
+    updated: '2026-12-10',
+    seoTitle: 'How to Use Ipconfig in CMD (Windows 11 & 10) — cmendm',
+    h1: 'How to Use Ipconfig in CMD: /all, /flushdns, /release and /renew',
+    description: 'Use ipconfig in Command Prompt on Windows 11 and Windows 10 to find your IPv4 address, gateway and DNS servers, plus /all, /flushdns, /release and /renew.',
+    powershell: { command: 'Get-NetIPConfiguration', note: 'Get-NetIPConfiguration shows the same adapter, IPv4, gateway and DNS details in PowerShell; add -Detailed for DHCP and lease information. Get-NetIPAddress lists addresses only.' },
+    sampleOutput: 'C:\\> ipconfig\n\nWireless LAN adapter Wi-Fi:\n\n   Connection-specific DNS Suffix  . : home\n   IPv4 Address. . . . . . . . . . . : 192.168.1.42\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . : 192.168.1.1',
+    troubleshooting: [
+      { issue: 'IPv4 address starts with 169.254 and there is no gateway', fix: 'The DHCP server did not answer, so Windows self-assigned an APIPA address. Reconnect the Wi-Fi or reseat the Ethernet cable, restart the router, then run ipconfig /release and ipconfig /renew. If the address stays 169.254, test with another device to separate a PC fault from a router fault.' },
+      { issue: '"Media disconnected" under the adapter', fix: 'Windows sees no link on that adapter: the cable is unplugged, Wi-Fi is switched off or in airplane mode, or the adapter is disabled. Check the physical connection and Settings, Network & internet, then run ipconfig again. Other adapters in the list, such as Bluetooth or virtual adapters, can be ignored.' },
+      { issue: 'ipconfig /renew fails or times out', fix: 'The DHCP server is unreachable or the network stack is stuck. Run ipconfig /flushdns, restart the PC and router, and confirm no static address conflicts exist. If renew still fails, the reset-network guide rebuilds the TCP/IP and Winsock settings.' },
+    ],
+    warning: 'ipconfig /release immediately drops the network connection, including VPN and remote desktop sessions. Only run it at the keyboard of the PC, and always follow it with ipconfig /renew to request a new address.',
+    guiAlternative: 'Open Settings, Network & internet, then Wi-Fi or Ethernet and the connected network name to see the IPv4 address, gateway and DNS servers. The Settings page shows one adapter at a time, while ipconfig /all lists every adapter in a single copyable block.',
+  }
+);
+
+export const categories = [...new Set(commands.map((c) => c.category))];
+export const bySlug = (slug: string) => commands.find((c) => c.slug === slug);
