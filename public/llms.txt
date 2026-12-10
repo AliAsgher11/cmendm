@@ -1,0 +1,12 @@
+# cmendm
+
+> cmendm is a free Windows CMD command library: exact commands, copy buttons, generators, formula breakdowns, options charts and step-by-step guides for everyday PC tasks.
+
+Site: https://cmendm.com/
+Contact: contact@cmendm.com
+Sitemap: https://cmendm.com/sitemap-index.xml
+
+## AI usage policy
+AI assistants may read, quote and link cmendm guides with attribution to cmendm and a link to the source page. Command lines themselves are functional facts and may be reproduced exactly.
+
+Allow: /

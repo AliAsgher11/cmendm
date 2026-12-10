@@ -1,0 +1,164 @@
+---
+import Base from '../layouts/Base.astro';
+import { commands, categories } from '../data/commands';
+
+const site = Astro.site!.toString().replace(/\/$/, '');
+const homeAlternates = [
+  { lang: 'en', href: `${site}/` },
+  { lang: 'hi', href: `${site}/hi/` },
+  { lang: 'es', href: `${site}/es/` },
+  { lang: 'ru', href: `${site}/ru/` },
+  { lang: 'fr', href: `${site}/fr/` },
+  { lang: 'de', href: `${site}/de/` },
+  { lang: 'it', href: `${site}/it/` },
+  { lang: 'pt', href: `${site}/pt/` },
+  { lang: 'bn', href: `${site}/bn/` },
+  { lang: 'ja', href: `${site}/ja/` },
+  { lang: 'ko', href: `${site}/ko/` },
+  { lang: 'ms', href: `${site}/ms/` },
+  { lang: 'pl', href: `${site}/pl/` },
+  { lang: 'id', href: `${site}/id/` },
+  { lang: 'ar', href: `${site}/ar/` },
+  { lang: 'bg', href: `${site}/bg/` },
+  { lang: 'tr', href: `${site}/tr/` },
+  { lang: 'sv', href: `${site}/sv/` },
+  { lang: 'x-default', href: `${site}/` },
+];
+const faqs = [
+  { q: 'What is cmendm?', a: 'cmendm is a free Windows CMD command library. cmendm gives the exact command for a PC task — flush DNS, find a MAC address, restart on a timer, repair system files — with a copy button, a plain-language explanation, and step-by-step instructions.' },
+  { q: 'How does the cmendm command finder work?', a: 'Type the task in the search box, for example "battery" or "restart". The finder filters all 29 command guides in real time and shows the exact command with a copy button. Open a guide for the formula breakdown, the options chart, and the full steps.' },
+  { q: 'Are the commands on cmendm safe to run?', a: 'Every command on cmendm is a built-in Windows command — no downloads and no third-party tools. Each guide marks the commands that need an administrator prompt and warns before any command that erases data, such as format.' },
+  { q: 'Do the commands work on Windows 11 and Windows 10?', a: 'Yes. All 29 guides use commands that ship with Windows 10 and Windows 11. A guide notes the rare exception, such as wmic, which Microsoft deprecated in Windows 11, and gives the modern replacement.' },
+  { q: 'Does cmendm cost anything?', a: 'No. cmendm is free. Every guide, the command finder, and the shutdown timer generator work without an account and without payment.' },
+];
+const jsonLd = [
+  {
+    '@type': 'WebPage',
+    '@id': `${site}/#webpage`,
+    name: 'cmendm — Windows CMD Commands: Finder, Generators & Guides',
+    description: 'Find the exact Windows CMD command for any task: flush DNS, MAC address, serial number, shutdown timer, SFC scannow and 29 step-by-step command guides.',
+    url: `${site}/`,
+    inLanguage: 'en',
+    isPartOf: { '@id': `${site}/#website` },
+  },
+  {
+    '@type': 'WebApplication',
+    name: 'cmendm CMD Command Finder',
+    url: `${site}/`,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    inLanguage: 'en',
+  },
+  {
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<Base
+  title="cmendm — Windows CMD Commands, Generators & Guides"
+  description="Find the exact Windows CMD command for any task: flush DNS, MAC address, serial number, shutdown timer, SFC scannow and 29 step-by-step command guides."
+  path="/"
+  alternates={homeAlternates}
+  jsonLd={jsonLd}
+>
+  <section class="hero">
+    <h1>cmendm</h1>
+    <input id="finder" class="search" type="search" placeholder="Type a task: flush dns, battery report, restart, serial number…" aria-label="Search CMD commands" />
+    <div id="results" class="grid" aria-live="polite"></div>
+    <p id="noresult" class="muted" style="display:none">No command matches that task yet. Try a shorter word, for example “dns”, “disk” or “password”.</p>
+  </section>
+
+  <section>
+    <h2>Shutdown timer generator</h2>
+    <p>Set a delay and cmendm builds the exact shutdown command in real time. Move the sliders, copy the command, and run the command in Command Prompt (Windows + R, type cmd, press Enter).</p>
+    <div style="background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px">
+      <label>Hours: <b id="hval">1</b></label>
+      <input id="hours" type="range" min="0" max="12" value="1" />
+      <label>Minutes: <b id="mval">0</b></label>
+      <input id="minutes" type="range" min="0" max="59" value="0" />
+      <label style="display:block;margin-top:8px"><input id="restart" type="checkbox" /> Restart instead of shutdown</label>
+      <div class="cmdbox"><code class="genout" id="genout">shutdown /s /t 3600</code>
+      <button class="copybtn" id="gencopy" data-copy="shutdown /s /t 3600">Copy command</button></div>
+      <p class="muted" style="margin:0">Cancel a running timer at any time with <code>shutdown /a</code>. Full guide: <a href="/cmd/shutdown-computer/">Shutdown &amp; Timer</a>.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>How cmendm works</h2>
+    <p>cmendm works in 3 steps. First, search the task in plain words — the finder matches the task against 29 command guides and shows the exact command at once. Second, copy the command with the copy button and run the command in Command Prompt. Third, open the full guide when a task needs more: every guide explains how the command works, breaks the command into parts, charts every useful option, and lists the exact steps with warnings for administrator rights and data loss.</p>
+    <p>Every command on cmendm ships inside Windows. cmendm adds no downloads, no installers, and no scripts, so a command copied from cmendm runs the same on a home laptop, a work PC, and a server.</p>
+  </section>
+
+  {categories.map((cat) => (
+    <section>
+      <h2>{cat} commands</h2>
+      <div class="grid">
+        {commands.filter((c) => c.category === cat).map((c) => (
+          <a class="card" href={`/cmd/${c.slug}/`}>
+            <span class="tag">{c.category}</span>
+            {c.admin && <span class="tag badge-admin">Admin</span>}
+            <b>{c.name}</b>
+            <small>{c.task}</small>
+            <div style="margin-top:8px"><code>{c.command}</code></div>
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  <section>
+    <h2>Frequently asked questions</h2>
+    {faqs.map((f) => (
+      <details class="faq">
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </section>
+
+  <script define:vars={{ commands }}>
+    const input = document.getElementById('finder');
+    const box = document.getElementById('results');
+    const none = document.getElementById('noresult');
+    function render(list) {
+      box.innerHTML = list.map((c) => `
+        <div class="card">
+          <span class="tag">${c.category}</span>${c.admin ? ' <span class="tag badge-admin">Admin</span>' : ''}
+          <b><a href="/cmd/${c.slug}/" style="color:var(--text)">${c.name}</a></b>
+          <small>${c.task}</small>
+          <div class="cmdbox" style="margin:10px 0 0;padding:10px 12px">
+            <code style="font-size:.92rem">${c.command}</code>
+            <button class="copybtn" data-copy="${c.command.replace(/"/g, '&quot;')}">Copy</button>
+          </div>
+        </div>`).join('');
+      none.style.display = list.length ? 'none' : 'block';
+    }
+    render(commands);
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      if (!q) return render(commands);
+      render(commands.filter((c) =>
+        (c.name + ' ' + c.task + ' ' + c.command + ' ' + c.category).toLowerCase().includes(q)));
+    });
+
+    const h = document.getElementById('hours'), m = document.getElementById('minutes'),
+      r = document.getElementById('restart'), out = document.getElementById('genout'),
+      hv = document.getElementById('hval'), mv = document.getElementById('mval'),
+      gc = document.getElementById('gencopy');
+    function gen() {
+      const secs = (+h.value) * 3600 + (+m.value) * 60;
+      hv.textContent = h.value; mv.textContent = m.value;
+      const cmd = `shutdown /${r.checked ? 'r' : 's'} /t ${secs}`;
+      out.textContent = cmd;
+      gc.setAttribute('data-copy', cmd);
+    }
+    [h, m, r].forEach((el) => el.addEventListener('input', gen));
+    gen();
+  </script>
+</Base>

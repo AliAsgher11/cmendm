@@ -1,0 +1,158 @@
+---
+import Base from '../../layouts/Base.astro';
+import { commands, categories } from '../../data/commands';
+import { locales, getLocale } from '../../i18n/locales';
+import { homeStrings } from '../../i18n/home';
+
+export function getStaticPaths() {
+  return locales
+    .filter((l) => l.code !== 'en')
+    .map((l) => ({ params: { locale: l.code } }));
+}
+
+const { locale } = Astro.params;
+const loc = getLocale(locale!);
+const t = homeStrings[locale!];
+const site = Astro.site!.toString().replace(/\/$/, '');
+const pageUrl = `${site}/${locale}/`;
+const alternates = [
+  ...locales.map((l) => ({
+    lang: l.code,
+    href: l.code === 'en' ? `${site}/` : `${site}/${l.code}/`,
+  })),
+  { lang: 'x-default', href: `${site}/` },
+];
+const jsonLd = [
+  {
+    '@type': 'WebPage',
+    '@id': `${pageUrl}#webpage`,
+    name: t.title,
+    description: t.description,
+    url: pageUrl,
+    inLanguage: locale,
+    isPartOf: { '@id': `${site}/#website` },
+  },
+  {
+    '@type': 'WebApplication',
+    name: 'cmendm CMD Command Finder',
+    url: pageUrl,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    inLanguage: locale,
+  },
+  {
+    '@type': 'FAQPage',
+    mainEntity: t.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<Base
+  title={t.title}
+  description={t.description}
+  path={`/${locale}/`}
+  lang={locale}
+  dir={loc.dir}
+  ogLocale={loc.og}
+  alternates={alternates}
+  jsonLd={jsonLd}
+>
+  <section class="hero">
+    <h1>cmendm</h1>
+    <input id="finder" class="search" type="search" placeholder={t.searchPlaceholder} aria-label="Search CMD commands" />
+    <div id="results" class="grid" aria-live="polite"></div>
+    <p id="noresult" class="muted" style="display:none">{t.noResult}</p>
+  </section>
+
+  <section>
+    <h2>{t.timerTitle}</h2>
+    <p>{t.timerText}</p>
+    <div style="background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px">
+      <label>{t.hours}: <b id="hval">1</b></label>
+      <input id="hours" type="range" min="0" max="12" value="1" />
+      <label>{t.minutes}: <b id="mval">0</b></label>
+      <input id="minutes" type="range" min="0" max="59" value="0" />
+      <label style="display:block;margin-top:8px"><input id="restart" type="checkbox" /> {t.restartInstead}</label>
+      <div class="cmdbox"><code class="genout" id="genout">shutdown /s /t 3600</code>
+      <button class="copybtn" id="gencopy" data-copy="shutdown /s /t 3600">{t.copy}</button></div>
+      <p class="muted" style="margin:0">{t.cancelNote} <code>shutdown /a</code>. {t.fullGuide}: <a href="/cmd/shutdown-computer/">Shutdown &amp; Timer</a>.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>{t.howTitle}</h2>
+    <p>{t.howP1}</p>
+    <p>{t.howP2}</p>
+  </section>
+
+  {categories.map((cat) => (
+    <section>
+      <h2>{t.cats[cat]} — {t.commandsWord}</h2>
+      <div class="grid">
+        {commands.filter((c) => c.category === cat).map((c) => (
+          <a class="card" href={`/cmd/${c.slug}/`}>
+            <span class="tag">{t.cats[c.category]}</span>
+            {c.admin && <span class="tag badge-admin">{t.admin}</span>}
+            <b>{c.name}</b>
+            <small>{c.task}</small>
+            <div style="margin-top:8px"><code>{c.command}</code></div>
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  <section>
+    <h2>{t.faqTitle}</h2>
+    {t.faqs.map((f) => (
+      <details class="faq">
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </section>
+
+  <script define:vars={{ commands, cats: t.cats, adminLabel: t.admin, copyLabel: t.copy }}>
+    const input = document.getElementById('finder');
+    const box = document.getElementById('results');
+    const none = document.getElementById('noresult');
+    function render(list) {
+      box.innerHTML = list.map((c) => `
+        <div class="card">
+          <span class="tag">${cats[c.category] || c.category}</span>${c.admin ? ` <span class="tag badge-admin">${adminLabel}</span>` : ''}
+          <b><a href="/cmd/${c.slug}/" style="color:var(--text)">${c.name}</a></b>
+          <small>${c.task}</small>
+          <div class="cmdbox" style="margin:10px 0 0;padding:10px 12px">
+            <code style="font-size:.92rem">${c.command}</code>
+            <button class="copybtn" data-copy="${c.command.replace(/"/g, '&quot;')}">${copyLabel}</button>
+          </div>
+        </div>`).join('');
+      none.style.display = list.length ? 'none' : 'block';
+    }
+    render(commands);
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      if (!q) return render(commands);
+      render(commands.filter((c) =>
+        (c.name + ' ' + c.task + ' ' + c.command + ' ' + c.category).toLowerCase().includes(q)));
+    });
+
+    const h = document.getElementById('hours'), m = document.getElementById('minutes'),
+      r = document.getElementById('restart'), out = document.getElementById('genout'),
+      hv = document.getElementById('hval'), mv = document.getElementById('mval'),
+      gc = document.getElementById('gencopy');
+    function gen() {
+      const secs = (+h.value) * 3600 + (+m.value) * 60;
+      hv.textContent = h.value; mv.textContent = m.value;
+      const cmd = `shutdown /${r.checked ? 'r' : 's'} /t ${secs}`;
+      out.textContent = cmd;
+      gc.setAttribute('data-copy', cmd);
+    }
+    [h, m, r].forEach((el) => el.addEventListener('input', gen));
+    gen();
+  </script>
+</Base>

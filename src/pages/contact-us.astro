@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+const site = Astro.site!.toString().replace(/\/$/, '');
+const jsonLd = [{
+  '@type': 'ContactPage',
+  '@id': `${site}/contact-us/#webpage`,
+  name: 'Contact Us — cmendm',
+  url: `${site}/contact-us/`,
+  inLanguage: 'en',
+  isPartOf: { '@id': `${site}/#website` },
+}];
+---
+<Base title="Contact Us — cmendm" description="Contact cmendm for corrections, command requests and questions. Use the form or write to contact@cmendm.com — most messages get a reply within 2 working days." path="/contact-us/" jsonLd={jsonLd}>
+  <h1>Contact Us</h1>
+  <p>Send a correction when a command fails on your Windows version, request a command guide that cmendm does not cover yet, or ask a question about a guide. Most messages get a reply within 2 working days.</p>
+  <form id="cform" style="max-width:560px;display:grid;gap:12px;margin:18px 0" novalidate>
+    <label>Your name
+      <input name="name" required class="search" type="text" autocomplete="name" />
+    </label>
+    <label>Your email
+      <input name="email" required class="search" type="email" autocomplete="email" />
+    </label>
+    <label>Message
+      <textarea name="message" required rows="6" class="search"></textarea>
+    </label>
+    <button class="copybtn" type="submit" style="margin:0;justify-self:start">Send message</button>
+    <p id="cstate" class="muted" role="status"></p>
+  </form>
+  <p>Direct email works as well: <a href="mailto:contact@cmendm.com">contact@cmendm.com</a>.</p>
+  <p class="muted">Postal address: 123 Market Street, Suite 400, San Francisco, CA 94103, United States.</p>
+  <script>
+    const form = document.getElementById('cform') as HTMLFormElement;
+    const state = document.getElementById('cstate')!;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const name = String(data.get('name') || '').trim();
+      const email = String(data.get('email') || '').trim();
+      const message = String(data.get('message') || '').trim();
+      if (!name || !email || !message) {
+        state.textContent = 'Error: fill in your name, email and message, then send again.';
+        return;
+      }
+      state.textContent = 'Sending…';
+      const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
+      window.location.href = `mailto:contact@cmendm.com?subject=${encodeURIComponent('cmendm contact — ' + name)}&body=${body}`;
+      state.textContent = 'Success: your email app opened with the message ready. Press Send there to deliver the message.';
+    });
+  </script>
+</Base>

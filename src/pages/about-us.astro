@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+const site = Astro.site!.toString().replace(/\/$/, '');
+const jsonLd = [{
+  '@type': 'AboutPage',
+  '@id': `${site}/about-us/#webpage`,
+  name: 'About Us — cmendm',
+  url: `${site}/about-us/`,
+  inLanguage: 'en',
+  isPartOf: { '@id': `${site}/#website` },
+}];
+---
+<Base title="About Us — cmendm" description="cmendm is a free Windows CMD command library built for people who need the exact command for a PC task, explained in plain language with steps and charts." path="/about-us/" jsonLd={jsonLd}>
+  <h1>About Us</h1>
+  <p>cmendm started with one repeated moment: a PC problem appears, the fix is a single Windows command, and the command is buried inside a long forum thread or a video. A laptop battery drains too fast — the answer is one report command. A website loads for everyone except one PC — the answer is one cache command. The fix takes ten seconds once the right command is on screen.</p>
+  <p>cmendm collects the 29 commands people search for most — network commands such as flush DNS and tracert, repair commands such as SFC scannow and DISM restore health, power commands such as the shutdown timer, and admin commands such as creating a local admin account — and gives each command a complete page: the exact command with a copy button, how the command works, the formula breakdown, an options chart, numbered steps, and answers to the questions people actually ask about that command.</p>
+  <h2>How cmendm helps</h2>
+  <p>Students use cmendm in computer labs where the settings apps are locked but Command Prompt is open. Home users use cmendm to read a battery health report before paying for a replacement battery, or to set a shutdown timer for a long download. Office staff use cmendm to find a serial number for a warranty form without opening the laptop case. Support technicians send cmendm links to customers because each page states the command first and explains after, so a customer can copy, run, and confirm the result in one call.</p>
+  <h2>What cmendm promises</h2>
+  <p>Every command on cmendm is a command that ships inside Windows — no downloads, no installers, no scripts. Every page marks the commands that need administrator rights and warns before a command that erases data. Every page is free, works without an account, and states the answer in the first paragraph.</p>
+  <p>cmendm is run by a small independent team. Questions and corrections go to <a href="mailto:contact@cmendm.com">contact@cmendm.com</a> — a wrong command on a page is fixed as a priority, because a copied command must work exactly as printed.</p>
+</Base>

@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+Astro.response.status = 404;
+---
+<Base title="Page Not Found (404) — cmendm" description="The page does not exist on cmendm. Return to the CMD command finder or open the sitemap to find the command guide you need." path="/404/">
+  <h1>Page not found</h1>
+  <p>The page you opened does not exist on cmendm. The command guide may sit under a different name — search the task on the <a href="/">cmendm homepage</a> or browse <a href="/sitemap/">all 29 command guides</a>.</p>
+  <p>Popular guides: <a href="/cmd/flush-dns/">Flush DNS</a> · <a href="/cmd/shutdown-computer/">Shutdown Timer</a> · <a href="/cmd/sfc-scannow/">SFC Scannow</a> · <a href="/cmd/serial-number/">Serial Number</a></p>
+</Base>

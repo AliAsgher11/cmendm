@@ -1,0 +1,104 @@
+---
+import Base from '../../layouts/Base.astro';
+import { commands, bySlug } from '../../data/commands';
+
+export function getStaticPaths() {
+  return commands.map((c) => ({ params: { slug: c.slug }, props: { cmd: c } }));
+}
+const { cmd } = Astro.props;
+const site = Astro.site!.toString().replace(/\/$/, '');
+const url = `${site}/cmd/${cmd.slug}/`;
+const title = `${cmd.name} Command (CMD): ${cmd.command.split(' ')[0]} — cmendm`;
+const description = `${cmd.task} — the exact CMD command, how the command works, formula breakdown, options chart, steps and FAQ.`.slice(0, 158);
+const jsonLd = [
+  {
+    '@type': 'WebPage',
+    '@id': `${url}#webpage`,
+    name: title,
+    description,
+    url,
+    inLanguage: 'en',
+    isPartOf: { '@id': `${site}/#website` },
+    breadcrumb: { '@id': `${url}#breadcrumb` },
+    dateModified: cmd.updated,
+  },
+  {
+    '@type': 'BreadcrumbList',
+    '@id': `${url}#breadcrumb`,
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'cmendm', item: `${site}/` },
+      { '@type': 'ListItem', position: 2, name: `${cmd.name} Command`, item: url },
+    ],
+  },
+  {
+    '@type': 'FAQPage',
+    mainEntity: cmd.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<Base title={title} description={description} path={`/cmd/${cmd.slug}/`} jsonLd={jsonLd}>
+  <p class="muted"><a href="/">cmendm</a> › <a href="/sitemap/">Commands</a> › {cmd.name}</p>
+  <h1>{cmd.name} command in CMD</h1>
+  <p>{cmd.intro}</p>
+  <div class="cmdbox">
+    <code>{cmd.command}</code>
+    <button class="copybtn" data-copy={cmd.command}>Copy command</button>
+  </div>
+  {cmd.admin
+    ? <p><span class="tag badge-admin">Administrator required</span> <span class="muted">Open Command Prompt as administrator before running this command: right-click the Start button, choose Terminal (Admin) or Command Prompt (Admin).</span></p>
+    : <p><span class="tag">No admin needed</span> <span class="muted">This command runs in a normal Command Prompt window.</span></p>}
+
+  <h2>How the {cmd.name} command works</h2>
+  <p>{cmd.howItWorks}</p>
+
+  <h2>{cmd.name} command formula</h2>
+  <p>The {cmd.name} command follows one fixed formula. Each part of the formula has one job:</p>
+  <table>
+    <thead><tr><th>Part</th><th>What the part does</th></tr></thead>
+    <tbody>
+      {cmd.parts.map((p) => (<tr><td><code>{p.token}</code></td><td>{p.meaning}</td></tr>))}
+    </tbody>
+  </table>
+
+  <h2>{cmd.name} options chart</h2>
+  <p>Run the plain command for the standard result. Add one option from the chart to change the output, target another machine, or extend the result:</p>
+  <table>
+    <thead><tr><th>Option</th><th>What the option does</th></tr></thead>
+    <tbody>
+      {cmd.options.map((o) => (<tr><td><code>{o.option}</code></td><td>{o.does}</td></tr>))}
+    </tbody>
+  </table>
+
+  <h2>How to run the {cmd.name} command: {cmd.steps.length} steps</h2>
+  <ol class="steps">
+    {cmd.steps.map((s) => <li>{s}</li>)}
+  </ol>
+
+  <h2>{cmd.name} command FAQ</h2>
+  {cmd.faqs.map((f) => (
+    <details class="faq">
+      <summary>{f.q}</summary>
+      <p>{f.a}</p>
+    </details>
+  ))}
+
+  <h2>Related commands</h2>
+  <div class="grid">
+    {cmd.related.map((slug) => {
+      const r = bySlug(slug)!;
+      return (
+        <a class="card" href={`/cmd/${r.slug}/`}>
+          <span class="tag">{r.category}</span>
+          <b>{r.name}</b>
+          <small>{r.task}</small>
+          <div style="margin-top:8px"><code>{r.command}</code></div>
+        </a>
+      );
+    })}
+  </div>
+  <p class="muted">Last updated: {cmd.updated}. Category: {cmd.category}.</p>
+</Base>

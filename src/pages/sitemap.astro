@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import { commands, categories } from '../data/commands';
+---
+<Base title="Sitemap — All CMD Commands & Pages | cmendm" description="Every page on cmendm: 24 Windows CMD command guides grouped by category, plus About, Contact, Terms and Privacy pages." path="/sitemap/">
+  <h1>Sitemap</h1>
+  <p>Every guide and page on cmendm, grouped by category.</p>
+  {categories.map((cat) => (
+    <h2>{cat} commands</h2>
+    <ul class="clean">
+      {commands.filter((c) => c.category === cat).map((c) => (
+        <li><a href={`/cmd/${c.slug}/`}>{c.name} command</a> — {c.task}</li>
+      ))}
+    </ul>
+  ))}
+  <h2>Site pages</h2>
+  <ul class="clean">
+    <li><a href="/">cmendm — CMD command finder and guides</a></li>
+    <li><a href="/about-us/">About Us</a></li>
+    <li><a href="/contact-us/">Contact Us</a></li>
+    <li><a href="/terms/">Terms of Use</a></li>
+    <li><a href="/privacy/">Privacy Policy</a></li>
+  </ul>
+</Base>

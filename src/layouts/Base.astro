@@ -1,0 +1,209 @@
+---
+import { locales } from '../i18n/locales';
+
+export interface Props {
+  title: string;
+  description: string;
+  path: string;
+  jsonLd?: object[];
+  lang?: string;
+  dir?: string;
+  ogLocale?: string;
+  alternates?: { lang: string; href: string }[];
+}
+const { title, description, path, jsonLd = [], lang = 'en', dir = 'ltr', ogLocale = 'en_US', alternates = [] } = Astro.props;
+const site = Astro.site!.toString().replace(/\/$/, '');
+const canonical = `${site}${path}`;
+const org = {
+  '@type': 'Organization',
+  '@id': `${site}/#organization`,
+  name: 'cmendm',
+  url: `${site}/`,
+  logo: { '@type': 'ImageObject', url: `${site}/logo.svg` },
+  description: 'cmendm is a free Windows CMD command library: exact commands, generators and step-by-step guides for everyday PC tasks.',
+  email: 'contact@cmendm.com',
+  sameAs: [],
+};
+const website = {
+  '@type': 'WebSite',
+  '@id': `${site}/#website`,
+  name: 'cmendm',
+  url: `${site}/`,
+  publisher: { '@id': `${site}/#organization` },
+  inLanguage: lang,
+};
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [org, website, ...jsonLd],
+};
+---
+<!doctype html>
+<html lang={lang} dir={dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
+    <meta name="robots" content="index,follow" />
+    <meta name="googlebot" content="index,follow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/logo.svg" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="cmendm" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:image" content={`${site}/og.png`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="cmendm — Windows CMD command library" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={`${site}/og.png`} />
+    <script type="application/ld+json" set:html={JSON.stringify(graph)} />
+    <style>
+      :root {
+        --bg: #0b1220; --panel: #111c33; --panel2: #0e1730; --line: #22345e;
+        --text: #e8eefc; --muted: #9db1d8; --accent: #4da3ff; --accent2: #38e0b0;
+        --code-bg: #060b16; --radius: 14px;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; color: var(--text);
+        background:
+          radial-gradient(900px 420px at 85% -60px, rgba(77,163,255,.16), transparent 60%),
+          radial-gradient(700px 380px at 8% -40px, rgba(56,224,176,.10), transparent 60%),
+          var(--bg);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        line-height: 1.6; }
+      ::selection { background: rgba(77,163,255,.45); }
+      a { color: var(--accent); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+      header.site { border-bottom: 1px solid var(--line); background: rgba(11,18,32,.92); position: sticky; top: 0; z-index: 20; }
+      .nav { display: flex; align-items: center; gap: 22px; padding: 14px 0; flex-wrap: wrap; }
+      .logo { font-weight: 800; font-size: 1.35rem; color: var(--text); letter-spacing: .2px; }
+      .logo span { color: var(--accent2); }
+      .nav nav { display: flex; gap: 18px; flex-wrap: wrap; margin-left: auto; }
+      .nav nav a { color: var(--muted); font-size: .95rem; }
+      .nav nav a:hover { color: var(--text); text-decoration: none; }
+      main { padding: 34px 0 10px; }
+      h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 12px; }
+      h2 { font-size: 1.45rem; margin: 34px 0 10px; }
+      h3 { font-size: 1.12rem; margin: 22px 0 6px; }
+      p { margin: 8px 0; }
+      .muted { color: var(--muted); }
+      .cmdbox { background: var(--code-bg); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 16px 18px; display: flex; align-items: center; gap: 12px; margin: 14px 0; flex-wrap: wrap; }
+      .cmdbox code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 1.05rem; color: var(--accent2); word-break: break-all; }
+      .copybtn { margin-left: auto; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #04122b; border: 0; border-radius: 9px;
+        padding: 8px 14px; font-weight: 700; cursor: pointer; font-size: .9rem; }
+      .copybtn:hover { filter: brightness(1.12); }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin: 16px 0; }
+      .card { background: linear-gradient(180deg, var(--panel), var(--panel2)); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: block;
+        transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease; }
+      .card:hover { border-color: var(--accent); text-decoration: none; transform: translateY(-2px);
+        box-shadow: 0 10px 26px rgba(2,8,23,.45); }
+      .card b { color: var(--text); display: block; margin-bottom: 4px; }
+      .card small { color: var(--muted); }
+      .tag { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .4px; text-transform: uppercase;
+        color: var(--accent2); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; margin-bottom: 8px; }
+      table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: .95rem; }
+      th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+      th { background: var(--panel2); }
+      td code, p code, li code { font-family: ui-monospace, Consolas, monospace; color: var(--accent2); font-size: .92em; }
+      ol.steps li, ul.clean li { margin: 6px 0; }
+      details.faq { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 8px 0; }
+      details.faq summary { cursor: pointer; font-weight: 600; }
+      .badge-admin { color: #ffb84d; border-color: #5e4422; }
+      footer.site { border-top: 1px solid var(--line); margin-top: 46px; padding: 28px 0 40px; color: var(--muted); font-size: .92rem; }
+      footer.site .cols { display: flex; gap: 40px; flex-wrap: wrap; }
+      footer.site b { color: var(--text); display: block; margin-bottom: 8px; }
+      footer.site a { color: var(--muted); display: block; margin: 4px 0; }
+      .search { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line);
+        background: var(--panel); color: var(--text); font-size: 1.05rem; }
+      .search:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+      .hero { padding: 26px 0 6px; }
+      .hero p.lead { font-size: 1.12rem; color: var(--muted); max-width: 720px; }
+      input[type="range"] { width: 100%; accent-color: var(--accent); }
+      .genout { font-size: 1.25rem; }
+      @media (max-width: 640px) { h1 { font-size: 1.65rem; } .copybtn { margin-left: 0; } }
+    </style>
+  </head>
+  <body>
+    <header class="site">
+      <div class="wrap nav">
+        <a class="logo" href="/">cm<span>endm</span></a>
+        <nav aria-label="Main">
+          <a href="/cmd/flush-dns/">Flush DNS</a>
+          <a href="/cmd/shutdown-computer/">Shutdown Timer</a>
+          <a href="/cmd/sfc-scannow/">SFC Scannow</a>
+          <a href="/cmd/mac-address/">MAC Address</a>
+          <a href="/sitemap/">All Commands</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <slot />
+    </main>
+    <footer class="site">
+      <div class="wrap">
+        <div class="cols">
+          <div>
+            <b>Popular commands</b>
+            <a href="/cmd/flush-dns/">Flush DNS</a>
+            <a href="/cmd/serial-number/">Serial Number</a>
+            <a href="/cmd/battery-report/">Battery Report</a>
+            <a href="/cmd/restart-computer/">Restart Computer</a>
+          </div>
+          <div>
+            <b>Repair &amp; admin</b>
+            <a href="/cmd/restore-health/">DISM Restore Health</a>
+            <a href="/cmd/check-disk/">Check Disk</a>
+            <a href="/cmd/create-admin-account/">Create Admin Account</a>
+            <a href="/cmd/safe-mode/">Boot into Safe Mode</a>
+          </div>
+          <div>
+            <b>cmendm</b>
+            <a href="/about-us/">About Us</a>
+            <a href="/contact-us/">Contact Us</a>
+            <a href="/cmd-commands-list/">CMD Commands List</a>
+            <a href="/terms/">Terms of Use</a>
+            <a href="/privacy/">Privacy Policy</a>
+            <a href="/sitemap/">Sitemap</a>
+          </div>
+          <div>
+            <b>Contact</b>
+            <a href="mailto:contact@cmendm.com">contact@cmendm.com</a>
+            <span>123 Market Street, Suite 400,<br />San Francisco, CA 94103, United States</span>
+          </div>
+        </div>
+        <p style="margin-top:22px">© 2026 cmendm. Free Windows CMD command guides. Commands run on your own PC — cmendm never connects to your computer.</p>
+        <p style="margin-top:10px">
+          <b style="display:inline">Languages:</b>{' '}
+          {locales.map((l, i) => (
+            <span>
+              {i > 0 && ' · '}
+              <a style="display:inline" href={l.code === 'en' ? '/' : `/${l.code}/`}>{l.name}</a>
+            </span>
+          ))}
+        </p>
+      </div>
+    </footer>
+    <script>
+      document.addEventListener('click', (e) => {
+        const btn = (e.target as HTMLElement).closest('[data-copy]');
+        if (!btn) return;
+        const text = btn.getAttribute('data-copy') || '';
+        navigator.clipboard.writeText(text).then(() => {
+          const old = btn.textContent;
+          btn.textContent = 'Copied ✓';
+          setTimeout(() => (btn.textContent = old), 1600);
+        });
+      });
+    </script>
+  </body>
+</html>
