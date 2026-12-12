@@ -51,7 +51,8 @@ const graph = {
     <meta name="googlebot" content={robots} />
     <meta name="theme-color" content="#0b1220" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/logo.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -86,14 +87,21 @@ const graph = {
       a { color: var(--accent); text-decoration: none; }
       a:hover { text-decoration: underline; }
       .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
-      header.site { border-bottom: 1px solid var(--line); background: rgba(11,18,32,.88); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 20; }
-      .nav { display: flex; align-items: center; gap: 22px; padding: 14px 0; flex-wrap: wrap; }
-      .logo { font-weight: 800; font-size: 1.35rem; color: var(--text); letter-spacing: .2px; }
+      html { scroll-padding-top: 90px; }
+      header.site { border-bottom: 1px solid var(--line); background: #0b1220; background: var(--bg); position: sticky; top: 0; z-index: 50; }
+      .nav { display: flex; align-items: center; gap: 18px; padding: 10px 0; flex-wrap: nowrap; min-height: 52px; }
+      .logo { font-weight: 800; font-size: 1.3rem; color: var(--text); letter-spacing: .2px; white-space: nowrap; flex-shrink: 0; }
       .logo span { color: var(--accent2); }
-      .nav nav { display: flex; gap: 18px; flex-wrap: wrap; margin-left: auto; }
-      .nav nav a { color: var(--muted); font-size: .95rem; }
+      .nav nav { display: flex; gap: 16px; flex-wrap: nowrap; white-space: nowrap; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; margin-left: auto; min-width: 0; padding: 4px 0; }
+      .nav nav::-webkit-scrollbar { display: none; }
+      .nav nav a { color: var(--muted); font-size: .95rem; white-space: nowrap; flex-shrink: 0; }
       .nav nav a:hover { color: var(--text); text-decoration: none; }
-      main { padding: 34px 0 10px; }
+      main { padding: 28px 0 10px; }
+      h1, h2, section { scroll-margin-top: 90px; }
+      .section-img, .calc-img { display: block; width: 100%; max-height: 180px; object-fit: cover; object-position: center; border-radius: 12px; }
+      .calc-img { object-fit: contain; background: var(--panel2); }
+      .card .card-thumb { display: block; width: 100%; height: 72px; object-fit: contain; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; }
+      .card .card-summary { display: block; margin-top: 4px; }
       h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 12px; letter-spacing: -.4px; color: var(--text); }
       @supports ((-webkit-background-clip: text) or (background-clip: text)) {
         h1 { background: linear-gradient(92deg, var(--text) 55%, var(--accent2)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
@@ -164,7 +172,7 @@ const graph = {
       .toc b { display: block; margin-bottom: 6px; }
       .toc a { display: inline-block; margin: 2px 14px 2px 0; }
       .quick { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; margin: 14px 0; }
-      @media (max-width: 640px) { h1 { font-size: 1.65rem; } .copybtn { margin-left: 0; } }
+      @media (max-width: 640px) { h1 { font-size: 1.65rem; } .copybtn { margin-left: 0; } .wrap { padding: 0 16px; } main { padding: 20px 0 10px; } .nav { gap: 12px; padding: 8px 0; min-height: 48px; } .logo { font-size: 1.15rem; } .nav nav { gap: 14px; } .nav nav a { font-size: .9rem; } .section-img, .calc-img { max-height: 180px; } }
     </style>
   </head>
   <body>

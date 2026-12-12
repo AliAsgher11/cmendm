@@ -53,8 +53,8 @@ const uid = tool.slug || 'home';
 
 <h2>Related Metric Converters</h2>
 <div class="grid">
-  {related.map(t => (
-    <a class="card" href={toolPath(t)}><b>{t.fromName} to {t.toName}</b><small>{t.keyword} converter · {t.formula}</small></a>
+  {related.map((t, i) => (
+    <a class="card" href={toolPath(t)}><img class="card-thumb" src={['/images/calculator.svg','/images/define.svg','/images/how-it-works.svg','/images/related.svg'][i % 4]} alt="" aria-hidden="true" width="1200" height="630" loading="lazy" /><b>{t.fromName} to {t.toName}</b><small>{t.keyword} converter · {t.formula}</small><small class="card-summary">{t.intro.length > 110 ? t.intro.slice(0, 107) + '…' : t.intro}</small></a>
   ))}
 </div>
 
@@ -64,7 +64,7 @@ const uid = tool.slug || 'home';
 ))}
 
 <style>
-  .calc-img{width:100%;height:auto;border-radius:12px;margin-bottom:16px}.section-img{width:100%;height:auto;border-radius:var(--radius);border:1px solid var(--line);margin:12px 0}
+  .calc-img{width:100%;max-height:180px;height:180px;object-fit:contain;object-position:center;background:var(--panel2);border-radius:12px;margin-bottom:16px}.section-img{width:100%;max-height:180px;height:180px;object-fit:cover;object-position:center;border-radius:12px;border:1px solid var(--line);margin:12px 0}
   .calc{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:18px 0;box-shadow:0 18px 40px rgba(2,8,23,.38),inset 0 1px 0 rgba(232,238,252,.06)}
   .calcrow{display:flex;gap:14px;align-items:end;flex-wrap:wrap}
   .calc label{flex:1;min-width:200px;color:var(--muted);font-size:.92rem;font-weight:600}
