@@ -21,9 +21,9 @@ const org = {
   name: 'cmendm',
   url: `${site}/`,
   logo: { '@type': 'ImageObject', url: `${site}/logo.svg` },
-  description: 'cmendm is a free Windows CMD command library: exact commands, generators and step-by-step guides for everyday PC tasks.',
+  description: 'cmendm is a free centimeter to decimeter converter: cm to dm, dm to cm and related metric conversion calculators with formulas and tables.',
   email: 'contact@cmendm.com',
-  sameAs: [],
+  sameAs: ['https://www.facebook.com/profile.php?id=61597375474055', 'https://www.pinterest.com/cmendmcom/'],
 };
 const website = {
   '@type': 'WebSite',
@@ -61,13 +61,14 @@ const graph = {
     <meta property="og:image" content={`${site}/og.png`} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="cmendm — Windows CMD command library" />
+    <meta property="og:image:alt" content="Cm to Dm Converter | Cmendm" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="google-site-verification" content="fWMZuxOmNoY3GIxmJkBThyrEJN69TYO12Fm_a4P1-EU" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={`${site}/og.png`} />
     <script type="application/ld+json" set:html={JSON.stringify(graph)} />
-    <style>
+    <style is:global>
       :root {
         --bg: #0b1220; --panel: #111c33; --panel2: #0e1730; --line: #22345e;
         --text: #e8eefc; --muted: #9db1d8; --accent: #4da3ff; --accent2: #38e0b0;
@@ -85,7 +86,7 @@ const graph = {
       a { color: var(--accent); text-decoration: none; }
       a:hover { text-decoration: underline; }
       .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
-      header.site { border-bottom: 1px solid var(--line); background: rgba(11,18,32,.92); position: sticky; top: 0; z-index: 20; }
+      header.site { border-bottom: 1px solid var(--line); background: rgba(11,18,32,.88); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 20; }
       .nav { display: flex; align-items: center; gap: 22px; padding: 14px 0; flex-wrap: wrap; }
       .logo { font-weight: 800; font-size: 1.35rem; color: var(--text); letter-spacing: .2px; }
       .logo span { color: var(--accent2); }
@@ -93,9 +94,11 @@ const graph = {
       .nav nav a { color: var(--muted); font-size: .95rem; }
       .nav nav a:hover { color: var(--text); text-decoration: none; }
       main { padding: 34px 0 10px; }
-      h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 12px; }
-      h2 { font-size: 1.45rem; margin: 34px 0 10px; }
-      h3 { font-size: 1.12rem; margin: 22px 0 6px; }
+      h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 12px; letter-spacing: -.4px; color: var(--text); }
+      @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+        h1 { background: linear-gradient(92deg, var(--text) 55%, var(--accent2)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+      }
+      h2 { font-size: 1.45rem; margin: 34px 0 10px; letter-spacing: -.2px; }
       p { margin: 8px 0; }
       .muted { color: var(--muted); }
       .cmdbox { background: var(--code-bg); border: 1px solid var(--line); border-radius: var(--radius);
@@ -106,7 +109,7 @@ const graph = {
       .copybtn:hover { filter: brightness(1.12); }
       .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin: 16px 0; }
       .card { background: linear-gradient(180deg, var(--panel), var(--panel2)); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: block;
-        transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease; }
+        box-shadow: 0 6px 18px rgba(2,8,23,.28); transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease; }
       .card:hover { border-color: var(--accent); text-decoration: none; transform: translateY(-2px);
         box-shadow: 0 10px 26px rgba(2,8,23,.45); }
       .card b { color: var(--text); display: block; margin-bottom: 4px; }
@@ -115,17 +118,38 @@ const graph = {
         color: var(--accent2); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; margin-bottom: 8px; }
       table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: .95rem; }
       th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
-      th { background: var(--panel2); }
+      th { background: linear-gradient(180deg, var(--panel), var(--panel2)); }
+      tbody tr:nth-child(even) td { background: rgba(77,163,255,.045); }
+      tbody tr:hover td { background: rgba(77,163,255,.10); }
       td code, p code, li code { font-family: ui-monospace, Consolas, monospace; color: var(--accent2); font-size: .92em; }
       ol.steps li, ul.clean li { margin: 6px 0; }
-      details.faq { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 8px 0; }
+      details.faq { background: linear-gradient(180deg, var(--panel), var(--panel2)); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 8px 0; transition: border-color .15s ease; }
+      details.faq:hover, details.faq[open] { border-color: var(--accent); }
+      .ad-slot { min-height: 90px; margin: 22px 0; border: 1px dashed var(--line); border-radius: var(--radius);
+        background: rgba(77,163,255,.04); display: flex; align-items: center; justify-content: center; }
+      .ad-slot span { color: var(--muted); font-size: .8rem; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; }
       details.faq summary { cursor: pointer; font-weight: 600; }
-      details.faq summary h3 { display: inline; font-size: 1rem; margin: 0; }
       .badge-admin { color: #ffb84d; border-color: #5e4422; }
-      footer.site { border-top: 1px solid var(--line); margin-top: 46px; padding: 28px 0 40px; color: var(--muted); font-size: .92rem; }
-      footer.site .cols { display: flex; gap: 40px; flex-wrap: wrap; }
-      footer.site b { color: var(--text); display: block; margin-bottom: 8px; }
-      footer.site a { color: var(--muted); display: block; margin: 4px 0; }
+      footer.site { border-top: 1px solid var(--line); background: var(--panel2); margin-top: 46px; padding: 48px 0 0; color: var(--muted); font-size: .92rem; }
+      footer.site .cols { display: grid; grid-template-columns: 1.4fr 1fr 1.2fr 1.2fr; gap: 40px; }
+      @media (max-width: 900px) { footer.site .cols { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 540px) { footer.site .cols { grid-template-columns: 1fr; } }
+      footer.site .fhead { color: var(--text); font-size: .85rem; text-transform: uppercase; letter-spacing: .8px; margin: 0 0 16px; }
+      footer.site .flinks a { color: var(--muted); display: block; margin: 10px 0; }
+      footer.site .flinks a:hover { color: var(--text); text-decoration: none; }
+      footer.site .brand-logo { width: 48px; height: 48px; border-radius: 12px; display: block; margin-top: 16px; object-fit: cover; }
+      footer.site .socials { display: flex; gap: 10px; margin-top: 16px; }
+      footer.site .socials a { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--muted); }
+      footer.site .socials a:hover { color: var(--text); border-color: var(--accent); text-decoration: none; }
+      footer.site .brand p { max-width: 300px; margin-top: 14px; line-height: 1.6; }
+      footer.site .contact a, footer.site .contact span { display: flex; align-items: flex-start; gap: 8px; color: var(--muted); margin: 10px 0; }
+      footer.site .contact a:hover { color: var(--text); text-decoration: none; }
+      footer.site .contact svg { flex-shrink: 0; margin-top: 2px; }
+      footer.site .langs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+      footer.site .langs a { display: flex; align-items: center; justify-content: center; height: 36px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: var(--muted); font-size: .85rem; font-weight: 600; }
+      footer.site .langs a:hover { border-color: var(--accent); color: var(--text); text-decoration: none; }
+      footer.site .langs a.active { border-color: var(--accent); background: rgba(77,163,255,.12); color: var(--accent); }
+      footer.site .copybar { border-top: 1px solid var(--line); margin-top: 44px; padding: 24px 0 28px; text-align: center; }
       .search { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line);
         background: var(--panel); color: var(--text); font-size: 1.05rem; }
       .search:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
@@ -148,11 +172,11 @@ const graph = {
       <div class="wrap nav">
         <a class="logo" href="/">cm<span>endm</span></a>
         <nav aria-label="Main">
-          <a href="/cmd/flush-dns/">Flush DNS</a>
-          <a href="/cmd/shutdown-computer/">Shutdown Timer</a>
-          <a href="/cmd/sfc-scannow/">SFC Scannow</a>
-          <a href="/cmd/mac-address/">MAC Address</a>
-          <a href="/cmd-commands-list/">All Commands</a>
+          <a href="/">CM to DM</a>
+          <a href="/dm-to-cm/">DM to CM</a>
+          <a href="/cm-to-meters/">CM to Meters</a>
+          <a href="/cm-to-millimeters/">CM to MM</a>
+          <a href="/sitemap/">All Converters</a>
           <a href="/about-us/">About</a>
           <a href="/contact-us/">Contact</a>
         </nav>
@@ -161,49 +185,50 @@ const graph = {
     <main class="wrap">
       <slot />
     </main>
+    <div class="wrap">
+      <!-- AdSense slot reserved above the footer: insert ad code here after approval -->
+      <!-- AdSense slot reserved: enable after approval, paste real ad code here -->
+    </div>
     <footer class="site">
       <div class="wrap">
         <div class="cols">
-          <div>
-            <b>Popular commands</b>
-            <a href="/cmd/flush-dns/">Flush DNS</a>
-            <a href="/cmd/serial-number/">Serial Number</a>
-            <a href="/cmd/battery-report/">Battery Report</a>
-            <a href="/cmd/restart-computer/">Restart Computer</a>
+          <div class="brand">
+            <a class="logo" href="/">cm<span>endm</span></a>
+            <p>Free centimeter to decimeter converter. CM to DM, DM to CM and related metric calculators with exact formulas and conversion tables. No login required.</p>
+            <img class="brand-logo" src="/logo.png" alt="cmendm logo" width="48" height="48" loading="lazy" /><div class="socials">
+              <a href="https://www.facebook.com/profile.php?id=61597375474055" aria-label="cmendm on Facebook" title="Facebook" rel="me noopener" target="_blank"><img src="/images/facebook.svg" alt="Facebook" width="24" height="24" loading="lazy" /></a>
+              <a href="https://www.pinterest.com/cmendmcom/" aria-label="cmendm on Pinterest" title="Pinterest" rel="me noopener" target="_blank"><img src="/images/pinterest.svg" alt="Pinterest" width="24" height="24" loading="lazy" /></a>
+            </div>
           </div>
-          <div>
-            <b>Repair &amp; admin</b>
-            <a href="/cmd/restore-health/">DISM Restore Health</a>
-            <a href="/cmd/check-disk/">Check Disk</a>
-            <a href="/cmd/create-admin-account/">Create Admin Account</a>
-            <a href="/cmd/safe-mode/">Boot into Safe Mode</a>
-          </div>
-          <div>
-            <b>cmendm</b>
+          <div class="flinks">
+            <p class="fhead">Links</p>
             <a href="/about-us/">About Us</a>
+            <a href="/dm-to-cm/">DM to CM Converter</a>
+            <a href="/sitemap/">All Converters</a>
             <a href="/contact-us/">Contact Us</a>
-            <a href="/cmd-commands-list/">CMD Commands List</a>
-            <a href="/terms/">Terms of Use</a>
-            <a href="/privacy/">Privacy Policy</a>
+            <a href="/terms/">Terms</a>
+            <a href="/privacy/">Privacy</a>
             <a href="/sitemap/">Sitemap</a>
           </div>
+          <div class="contact">
+            <p class="fhead">Contact</p>
+            <a href="mailto:contact@cmendm.com"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg><span>contact@cmendm.com</span></a>
+            <a href="tel:+1555123456789"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>+1 (555) 123 456 789</span></a>
+            <span><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>123 Market Street, Suite 400, San Francisco, CA 94103, United States</span></span>
+          </div>
           <div>
-            <b>Contact</b>
-            <a href="mailto:contact@cmendm.com">contact@cmendm.com</a>
-            <a href="tel:+1555123456789">+1 (555) 123 456 789</a>
-            <span>123 Market Street, Suite 400,<br />San Francisco, CA 94103, United States</span>
+            <p class="fhead">Language</p>
+            <div class="langs">
+              {locales.map((l) => (
+                <a href={l.code === 'en' ? '/' : `/${l.code}/`} aria-label={l.name} title={l.name} class={lang === l.code ? 'active' : undefined}>{l.code.toUpperCase()}</a>
+              ))}
+            </div>
           </div>
         </div>
-        <p style="margin-top:22px">© 2026 cmendm. Free Windows CMD command guides. Commands run on your own PC — cmendm never connects to your computer.</p>
-        <p style="margin-top:10px">
-          <b style="display:inline">Languages:</b>{' '}
-          {locales.map((l, i) => (
-            <span>
-              {i > 0 && ' · '}
-              <a style="display:inline" href={l.code === 'en' ? '/' : `/${l.code}/`}>{l.name}</a>
-            </span>
-          ))}
-        </p>
+        <div class="copybar">
+          <p>© 2026 cmendm. All rights reserved.</p>
+          <p style="margin-top:8px">Metric conversions use exact SI definitions: 1 dm = 10 cm = 100 mm = 0.1 m.</p>
+        </div>
       </div>
     </footer>
     <script>

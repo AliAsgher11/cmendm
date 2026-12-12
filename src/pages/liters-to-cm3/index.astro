@@ -1,0 +1,11 @@
+---
+import Base from '../../layouts/Base.astro';
+import Converter from '../../components/Converter.astro';
+import { tools, faqsFor} from '../../data/tools';
+const tool = tools.find(t=>t.slug==='liters-to-cm3')!;
+const site = Astro.site!.toString().replace(/\/$/,'');
+const jsonLd=[{'@type':'WebApplication','@id':`${site}/liters-to-cm3/#app`,name:tool.title,url:`${site}/liters-to-cm3/`,applicationCategory:'UtilitiesApplication',operatingSystem:'Any',offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}},{'@type':'FAQPage',mainEntity:faqsFor(tool).map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))},{'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'cmendm',item:`${site}/`},{'@type':'ListItem',position:2,name:tool.h1,item:`${site}/liters-to-cm3/`}]}];
+---
+<Base title={tool.title} description={tool.description} path="/liters-to-cm3/" jsonLd={jsonLd}>
+  <Converter tool={tool} />
+</Base>

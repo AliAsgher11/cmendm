@@ -1,0 +1,114 @@
+---
+import { tools, toolPath, fmt, faqsFor, type Tool } from '../data/tools';
+interface Props { tool: Tool; h1?: string; intro?: string; subtitle?: string; }
+const { tool, h1, intro, subtitle } = Astro.props;
+const related = tools.filter(t => t.slug !== tool.slug);
+const uid = tool.slug || 'home';
+---
+<h1>{h1 ?? tool.h1}</h1>
+
+<section class="calc" aria-label={`${tool.keyword} calculator`} data-calc data-factor={tool.factor} data-from={tool.from} data-to={tool.to}>
+  <img class="calc-img" src="/images/calculator.svg" alt={`${tool.fromName} to ${tool.toName} converter calculator`} width="1200" height="630" />
+  <div class="calcrow">
+    <label>{tool.fromName} ({tool.from})
+      <input type="number" inputmode="decimal" step="any" value="25" data-in aria-label={`Value in ${tool.from}`} />
+    </label>
+    <button type="button" class="swap" data-swap aria-label="Swap units" title="Swap">⇄</button>
+    <label>{tool.toName} ({tool.to})
+      <input type="number" inputmode="decimal" step="any" data-out aria-label={`Value in ${tool.to}`} />
+    </label>
+  </div>
+  <p class="result" data-result></p>
+  <p class="muted" data-extra></p>
+</section>
+
+<!-- AdSense slot reserved below the calculator: insert ad code here after approval -->
+<!-- AdSense slot reserved: enable after approval, paste real ad code here -->
+
+<h2>What is {tool.fromName} to {tool.toName}?</h2>
+<img class="section-img" src="/images/define.svg" alt={`${tool.fromName} to ${tool.toName} (${tool.keyword}) conversion diagram`} width="1200" height="630" loading="lazy" />
+<p class="lead">{intro ?? tool.intro}</p>
+<p>{tool.what}</p>
+<p>The centimeter (cm), decimeter (dm), millimeter (mm) and meter (m) sit on the metric ladder of the International System of Units (SI): 1 m = 10 dm = 100 cm = 1000 mm, and 1000 m make 1 kilometer (km). Each step is a factor of ten. For a sense of size, 1 dm (10 cm) is about the width of an adult fist or a standard chocolate bar, while 1 cm is roughly the width of a fingernail.</p>
+
+<h2>How the {tool.fromName} to {tool.toName} Calculator Works</h2>
+<img class="section-img" src="/images/how-it-works.svg" alt={`How the ${tool.keyword} calculator works using the formula ${tool.formula}`} width="1200" height="630" loading="lazy" />
+<p>To convert {tool.from} to {tool.to}, use <code>{tool.formula}</code>. Worked example: 25 {tool.from} → 25 × {fmt(tool.factor)} = <strong>{fmt(25*tool.factor)} {tool.to}</strong>. The reverse conversion is <code>{tool.reverse}</code>. In a spreadsheet such as Excel or Google Sheets, the same {tool.keyword} conversion is <code>=A1*{fmt(tool.factor)}</code> when A1 holds the {tool.from} value.</p>
+
+<h2>Why {tool.fromName} to {tool.toName} Conversion Matters</h2>
+<img class="section-img" src="/images/related.svg" alt="Metric ladder: millimeter, centimeter, decimeter, meter and kilometer" width="1200" height="630" loading="lazy" />
+<p>{tool.fromName} to {tool.toName} conversion comes up in school maths, science labs, sewing, furniture sizing and everyday metric measurement. The units follow the metric ladder (mm, cm, dm, m, km) defined by the International System of Units (SI), with conversion factors documented by NIST, so the result is exact rather than estimated.</p>
+<p>One caution: the factor of 10 between centimeters and decimeters applies to length only. For area the factor is squared (1 dm² = 100 cm²) and for volume it is cubed (1 dm³ = 1000 cm³ = 1 liter) — use the square and cubic converters below for those.</p>
+
+<h2>{tool.keyword.charAt(0).toUpperCase()+tool.keyword.slice(1)} Conversion Table</h2>
+<table>
+  <thead><tr><th>{tool.fromName} ({tool.from})</th><th>{tool.toName} ({tool.to})</th></tr></thead>
+  <tbody>
+    {tool.values.map(v => <tr><td>{fmt(v)} {tool.from}</td><td>{fmt(v*tool.factor)} {tool.to}</td></tr>)}
+  </tbody>
+</table>
+
+<!-- AdSense slot reserved in content: insert ad code here after approval -->
+<!-- AdSense slot reserved: enable after approval, paste real ad code here -->
+
+<h2>Related Metric Converters</h2>
+<div class="grid">
+  {related.map(t => (
+    <a class="card" href={toolPath(t)}><b>{t.fromName} to {t.toName}</b><small>{t.keyword} converter · {t.formula}</small></a>
+  ))}
+</div>
+
+<h2>Frequently Asked Questions</h2>
+{faqsFor(tool).map(f => (
+  <details class="faq"><summary>{f.q}</summary><p>{f.a}</p></details>
+))}
+
+<style>
+  .calc-img{width:100%;height:auto;border-radius:12px;margin-bottom:16px}.section-img{width:100%;height:auto;border-radius:var(--radius);border:1px solid var(--line);margin:12px 0}
+  .calc{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:18px 0;box-shadow:0 18px 40px rgba(2,8,23,.38),inset 0 1px 0 rgba(232,238,252,.06)}
+  .calcrow{display:flex;gap:14px;align-items:end;flex-wrap:wrap}
+  .calc label{flex:1;min-width:200px;color:var(--muted);font-size:.92rem;font-weight:600}
+  .calc input{width:100%;margin-top:6px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--code-bg);color:var(--text);font-size:1.25rem}
+  .calc input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent);box-shadow:0 0 0 4px rgba(77,163,255,.16)}
+  .swap{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04122b;border:0;border-radius:10px;width:48px;height:52px;font-size:1.3rem;font-weight:800;cursor:pointer;transition:transform .15s ease,filter .15s ease;box-shadow:0 8px 20px rgba(56,224,176,.22)}
+  .swap:hover{filter:brightness(1.12);transform:translateY(-1px)}
+  .swap:active{transform:translateY(0)}
+  .result{font-size:1.35rem;font-weight:700;margin:16px 0 2px;color:var(--accent2)}
+  .formula{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;margin:14px 0}
+</style>
+<script>
+  document.querySelectorAll('[data-calc]').forEach((box) => {
+    const factor = parseFloat(box.getAttribute('data-factor') || '1');
+    const fromU = box.getAttribute('data-from'), toU = box.getAttribute('data-to');
+    const inp = box.querySelector('[data-in]') as HTMLInputElement;
+    const out = box.querySelector('[data-out]') as HTMLInputElement;
+    const res = box.querySelector('[data-result]') as HTMLElement;
+    const extra = box.querySelector('[data-extra]') as HTMLElement;
+    const fmt = (n:number) => String(Math.round(n*1e10)/1e10);
+    let swapped = false;
+    function update(source: string) {
+      const f = swapped ? 1/factor : factor;
+      const a = swapped ? toU : fromU, b = swapped ? fromU : toU;
+      if (source === 'in') { const v = parseFloat(inp.value); out.value = isNaN(v) ? '' : fmt(v*f); }
+      else { const v = parseFloat(out.value); inp.value = isNaN(v) ? '' : fmt(v/f); }
+      const v = parseFloat(inp.value);
+      res.textContent = isNaN(v) ? '' : `${fmt(v)} ${a} = ${out.value} ${b}`;
+      // extra metric equivalents for the homepage cm->dm case
+      if (!swapped && fromU === 'cm' && toU === 'dm' && !isNaN(v)) {
+        extra.textContent = `Also: ${fmt(v)} cm = ${fmt(v/100)} m = ${fmt(v*10)} mm`;
+      } else extra.textContent = '';
+    }
+    inp.addEventListener('input', () => update('in'));
+    out.addEventListener('input', () => update('out'));
+    box.querySelector('[data-swap]')?.addEventListener('click', () => {
+      swapped = !swapped;
+      const labels = box.querySelectorAll('label');
+      const t = labels[0].firstChild!.textContent;
+      labels[0].firstChild!.textContent = labels[1].firstChild!.textContent;
+      labels[1].firstChild!.textContent = t;
+      const tmp = inp.value; inp.value = out.value; out.value = tmp;
+      update('in');
+    });
+    update('in');
+  });
+</script>

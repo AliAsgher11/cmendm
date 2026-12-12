@@ -1,17 +1,16 @@
 # cmendm
 
-> cmendm is a free Windows CMD command library: exact commands, copy buttons, generators, formula breakdowns, options charts and step-by-step guides for everyday PC tasks.
+> cmendm is a free centimeter to decimeter converter (cm to dm): live calculator, formula dm = cm / 10, cm dm conversion table, and related metric converters.
 
 Site: https://cmendm.com/
 Contact: contact@cmendm.com
 Sitemap: https://cmendm.com/sitemap-index.xml
 
-## AI usage policy
-AI assistants may read, quote and link cmendm guides with attribution to cmendm and a link to the source page. Command lines themselves are functional facts and may be reproduced exactly.
-
-Allow: /
+## Key facts
+- 1 dm = 10 cm = 100 mm = 0.1 m (exact SI definitions)
+- cm to dm: divide by 10. dm to cm: multiply by 10.
 
 ## Key pages
-- Command finder + shutdown timer generator: https://cmendm.com/
-- CMD commands list A–Z: https://cmendm.com/cmd-commands-list/
-- Guides live under https://cmendm.com/cmd/<slug>/ (41 guides: flush-dns, wifi-password, shutdown-computer, sfc-scannow, diskpart, robocopy, kill-process, nslookup and more)
+- Centimeter to decimeter converter: https://cmendm.com/
+- Decimeter to centimeter: https://cmendm.com/dm-to-cm/
+- Related converters under https://cmendm.com/ (cm-to-meters, cm-to-millimeters, dm-to-meters, dm-to-millimeters, meters-to-cm, mm-to-cm, cm2-to-dm2, cm3-to-dm3, dm3-to-liters, cm-to-inches, inches-to-cm, dm-to-inches, inches-to-dm, cm-to-feet, feet-to-cm, meters-to-dm, mm-to-dm, cm-to-yards, yards-to-cm, dm2-to-cm2, m2-to-dm2, dm2-to-m2, liters-to-dm3, cm3-to-liters, liters-to-cm3)

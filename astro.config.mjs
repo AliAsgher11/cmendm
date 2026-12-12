@@ -14,7 +14,7 @@ export default defineConfig({
       // Truthful lastmod: command pages carry their guide's `updated` date
       // guides updated in the 2026-12-10 audit pass carry that date site-wide.
       serialize(item) {
-        item.lastmod = '2026-12-10';
+        item.lastmod = '2026-12-12';
         return item;
       },
       i18n: {

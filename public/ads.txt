@@ -1,0 +1,3 @@
+# ads.txt for cmendm.com
+# Placeholder only: add the Google AdSense ads.txt line here once the
+# AdSense account is approved and the real publisher ID has been issued.

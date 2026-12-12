@@ -1,5 +1,434 @@
 {
   "redirects": [
-    { "source": "/sitemap.xml", "destination": "/sitemap-index.xml", "permanent": true }
+    {
+      "source": "/sitemap.xml",
+      "destination": "/sitemap-index.xml",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/basic-file-commands",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/basic-file-commands/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/battery-report",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/battery-report/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/check-disk",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/check-disk/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/create-admin-account",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/create-admin-account/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/device-manager",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/device-manager/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/diskpart",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/diskpart/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/environment-variable",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/environment-variable/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/flush-dns",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/flush-dns/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/format-disk",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/format-disk/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/gpupdate",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/gpupdate/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/ip-address",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/ip-address/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/ipconfig",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/ipconfig/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/java-version",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/java-version/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/kill-process",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/kill-process/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/list-users",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/list-users/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/mac-address",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/mac-address/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/map-network-drive",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/map-network-drive/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/netstat",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/netstat/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/nslookup",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/nslookup/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/ping",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/ping/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/query-user",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/query-user/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/release-renew-ip",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/release-renew-ip/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/rename-file",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/rename-file/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/reset-admin-password",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/reset-admin-password/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/reset-network",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/reset-network/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/restart-computer",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/restart-computer/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/restore-health",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/restore-health/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/robocopy",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/robocopy/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/run-as-administrator",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/run-as-administrator/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/safe-mode",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/safe-mode/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/serial-number",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/serial-number/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/sfc-scannow",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/sfc-scannow/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/show-hidden-files",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/show-hidden-files/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/shutdown-computer",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/shutdown-computer/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/system-info",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/system-info/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/system-uptime",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/system-uptime/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/task-manager",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/task-manager/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/traceroute",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/traceroute/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/whoami-hostname",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/whoami-hostname/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/wifi-password",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/wifi-password/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/windows-version",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/windows-version/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd-commands-list",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd-commands-list/",
+      "destination": "/",
+      "permanent": true
+    }
   ]
 }
