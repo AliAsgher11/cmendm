@@ -1,0 +1,77 @@
+---
+import Base from '../../layouts/Base.astro';
+import { blogPosts } from '../../data/blog';
+export function getStaticPaths() {
+  return blogPosts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+}
+const { post } = Astro.props;
+const site = Astro.site!.toString().replace(/\/$/, '');
+const path = `/blog/${post.slug}/`;
+const jsonLd = [
+  {
+    '@type': 'BlogPosting',
+    '@id': `${site}${path}#article`,
+    headline: post.h1,
+    description: post.description,
+    image: `${site}${post.image}`,
+    datePublished: '2026-12-12',
+    dateModified: '2026-12-12',
+    inLanguage: 'en',
+    mainEntityOfPage: `${site}${path}`,
+    author: { '@id': `${site}/#organization` },
+    publisher: { '@id': `${site}/#organization` },
+  },
+  {
+    '@type': 'FAQPage',
+    '@id': `${site}${path}#faq`,
+    mainEntity: post.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+      { '@type': 'ListItem', position: 2, name: 'Blogs', item: `${site}/blog/` },
+      { '@type': 'ListItem', position: 3, name: post.h1, item: `${site}${path}` },
+    ],
+  },
+];
+---
+<Base title={post.title} description={post.description} path={path} jsonLd={jsonLd}>
+  <p class="muted"><a href="/">Home</a> / <a href="/blog/">Blogs</a></p>
+  <h1>{post.h1}</h1>
+  <img src={post.image} alt={post.imageAlt} width="320" height="180" loading="lazy" class="section-img" />
+  <p class="lead" set:html={post.intro} />
+  {post.sections.map((s) => (
+    <section>
+      <h2>{s.h}</h2>
+      {s.paras.map((p) => <p set:html={p} />)}
+      {s.list && (
+        <ul>
+          {s.list.map((item) => <li set:html={item} />)}
+        </ul>
+      )}
+      {s.table && (
+        <div class="tablewrap">
+          <table>
+            <caption>{s.table.caption}</caption>
+            <thead><tr>{s.table.head.map((c) => <th>{c}</th>)}</tr></thead>
+            <tbody>{s.table.rows.map((r) => <tr>{r.map((c) => <td>{c}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  ))}
+  <h2>Related Calculators and Guides</h2>
+  <ul>
+    {post.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+    <li><a href="/blog/">All blog posts</a></li>
+  </ul>
+  <h2>Frequently Asked Questions</h2>
+  {post.faqs.map((f) => (
+    <details class="faq"><summary>{f.q}</summary><p>{f.a}</p></details>
+  ))}
+</Base>

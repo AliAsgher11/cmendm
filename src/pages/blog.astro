@@ -1,9 +1,30 @@
 ---
 import Base from '../layouts/Base.astro';
+import { blogPosts } from '../data/blog';
+const legacy = [{"title": "How Many Cm in a Dm?", "href": "/", "image": "/images/icons/ruler.svg", "summary": "1 dm = 10 cm, so divide centimeters by 10 to get decimeters."}, {"title": "Cm to Dm Formula Explained", "href": "/dm-to-cm/", "image": "/images/icons/calculator.svg", "summary": "Dm to cm multiplies by 10; cm to dm divides by 10."}, {"title": "Metric Ladder: Mm, Cm, Dm and Meters", "href": "/cm-to-meters/", "image": "/images/icons/ladder.svg", "summary": "Each metric step changes by a factor of 10."}];
 ---
-<Base title="Cmendm Blog | Cm to Dm Guides" description="Cmendm blog: centimeter to decimeter guides, cm to dm formula, metric conversion tips and examples." path="/blog/">
-<h1>Blogs</h1>
-<img src="/images/calculator.svg" alt="Cmendm Blog | Cm to Dm Guides" width="640" height="360" loading="lazy" class="section-img" />
-<p>Cmendm blog: centimeter to decimeter guides, cm to dm formula, metric conversion tips and examples.</p>
-<article><img src="/images/icons/ruler.svg" alt="" aria-hidden="true" width="40" height="40" loading="lazy" /><h2><a href="/">How Many Cm in a Dm?</a></h2><p>1 dm = 10 cm, so divide centimeters by 10 to get decimeters.</p></article><article><img src="/images/icons/calculator.svg" alt="" aria-hidden="true" width="40" height="40" loading="lazy" /><h2><a href="/dm-to-cm/">Cm to Dm Formula Explained</a></h2><p>Dm to cm multiplies by 10; cm to dm divides by 10.</p></article><article><img src="/images/icons/ladder.svg" alt="" aria-hidden="true" width="40" height="40" loading="lazy" /><h2><a href="/cm-to-meters/">Metric Ladder: Mm, Cm, Dm and Meters</a></h2><p>Each metric step changes by a factor of 10.</p></article>
+<Base title="Cmendm Blog | Cm to Dm Guides" description="Cmendm blog: centimeter to decimeter guides, cm to dm chart, decimeter examples, metric ladder and conversion tips." path="/blog/">
+  <h1>Blogs</h1>
+  <img src="/images/calculator.svg" alt="Cmendm Blog | Cm to Dm Guides" width="320" height="180" loading="lazy" class="section-img" />
+  <p class="lead">Centimeter to decimeter guides, conversion charts, decimeter examples and metric-system explainers — every value exact, with calculators linked in each post.</p>
+  <h2>Latest Blog Posts</h2>
+  <div class="grid">
+    {blogPosts.map((post) => (
+      <a class="card" href={`/blog/${post.slug}/`}>
+        <img class="card-icon" src={post.image} alt={post.imageAlt} width="40" height="40" loading="lazy" />
+        <b>{post.h1}</b>
+        <p class="muted">{post.summary}</p>
+      </a>
+    ))}
+  </div>
+  <h2>Popular Guides</h2>
+  <div class="grid">
+    {legacy.map((item) => (
+      <a class="card" href={item.href}>
+        <img class="card-icon" src={item.image} alt={item.title} width="40" height="40" loading="lazy" />
+        <b>{item.title}</b>
+        <p class="muted">{item.summary}</p>
+      </a>
+    ))}
+  </div>
 </Base>
