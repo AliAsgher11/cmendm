@@ -4,12 +4,12 @@ export interface BlogPost { slug: string; title: string; h1: string; description
 export const blogPosts: BlogPost[] = [
   {
     "slug": "cm-to-dm-conversion-chart",
-    "title": "Cm to Dm Conversion Chart (1–1000 cm) | Cmendm",
+    "title": "Cm to Dm Conversion Chart (1–1000 Cm) | Cmendm",
     "h1": "Cm to Dm Conversion Chart: Centimeters to Decimeters at a Glance",
     "description": "Cm to dm conversion chart from 1 cm to 1000 cm with the exact formula dm = cm ÷ 10, worked examples and quick decimal-point tips.",
     "summary": "A full cm to dm chart from 1 to 1000 cm, with the formula and examples.",
     "image": "/images/calculator.svg",
-    "imageAlt": "Cm to dm conversion chart illustration",
+    "imageAlt": "Cm to Dm conversion chart illustration",
     "intro": "A cm to dm conversion chart is the fastest way to answer “how many decimeters is that?” without doing arithmetic every time. Because <strong>1 decimeter (dm) equals exactly 10 centimeters (cm)</strong>, every value in the chart below comes from one exact rule: divide the centimeters by 10. There is no rounding and no approximation anywhere in the table.",
     "sections": [
       {
@@ -20,7 +20,7 @@ export const blogPosts: BlogPost[] = [
         ]
       },
       {
-        "h": "Cm to Dm Chart: 1 cm to 1000 cm",
+        "h": "Cm to Dm Chart: 1 Cm to 1000 Cm",
         "paras": [
           "Use this table for the values people look up most often, from a single centimeter up to 1000 cm (which is 100 dm, or 10 meters). Notice how the decimeter column is always the centimeter column with the decimal point shifted one place left — that is the metric system working exactly as designed."
         ],
@@ -328,7 +328,7 @@ export const blogPosts: BlogPost[] = [
     "description": "The metric ladder from mm to km explained step by step: each step is ×10 or ÷10, with the cm to dm step, a full chart and worked examples.",
     "summary": "Mm, cm, dm, m, km: how each metric step multiplies or divides by 10.",
     "image": "/images/icons/ladder.svg",
-    "imageAlt": "Metric ladder mm cm dm m km illustration",
+    "imageAlt": "Metric ladder Mm Cm Dm M Km illustration",
     "intro": "The metric ladder is the sequence of length units built on the meter: <strong>millimeter (mm), centimeter (cm), decimeter (dm), meter (m), decameter (dam), hectometer (hm) and kilometer (km)</strong>. Every step on the ladder changes the value by exactly a factor of 10, which is why metric conversion is mostly a matter of moving a decimal point.",
     "sections": [
       {
@@ -464,7 +464,7 @@ export const blogPosts: BlogPost[] = [
     "intro": "One cubic decimeter (1 dm³) is exactly one liter. That is not a coincidence or a rounded conversion — the liter is <em>defined</em> as the volume of a cube measuring 1 decimeter (10 cm) on each side. It is the decimeter’s most important job in science, and the reason dm³ appears in chemistry, aquariums and engine specifications.",
     "sections": [
       {
-        "h": "A Cube 10 cm on Each Side",
+        "h": "A Cube 10 Cm on Each Side",
         "paras": [
           "Picture a box that is 10 cm long, 10 cm wide and 10 cm tall. Its volume is 10 × 10 × 10 = 1000 cubic centimeters. Since 10 cm is exactly 1 dm, the same box is 1 dm × 1 dm × 1 dm = 1 dm³. And because the liter was defined from this cube, the box holds exactly 1 liter of water — about 1 kilogram of it, which is no accident either.",
           "This gives a clean chain of equalities: <strong>1 L = 1 dm³ = 1000 cm³ = 1000 mL</strong>. It also means 1 cm³ is exactly 1 milliliter, the fact behind every syringe marking and medicine dose. Our <a href=\"/dm3-to-liters/\">dm³ to liters converter</a> is therefore a one-to-one conversion: the number never changes."
@@ -804,7 +804,7 @@ export const blogPosts: BlogPost[] = [
   {
     "slug": "common-cm-to-dm-conversions",
     "title": "10, 25, 50 and 100 Cm in Dm: Common Conversions | Cmendm",
-    "h1": "Common Cm to Dm Conversions: 10, 25, 50, 100 cm and More",
+    "h1": "Common Cm to Dm Conversions: 10, 25, 50, 100 Cm and More",
     "description": "The cm to dm values people search most: 10 cm = 1 dm, 25 cm = 2.5 dm, 50 cm = 5 dm, 100 cm = 10 dm, plus height and object examples.",
     "summary": "The most-searched cm values in dm, from 5 cm to 200 cm, with examples.",
     "image": "/images/icons/ruler.svg",
@@ -953,7 +953,7 @@ export const blogPosts: BlogPost[] = [
   {
     "slug": "decimeter-examples-in-everyday-life",
     "title": "Decimeter Examples: Everyday Objects Measured in Dm | Cmendm",
-    "h1": "Decimeter Examples: Everyday Objects from 1 dm to 20 dm",
+    "h1": "Decimeter Examples: Everyday Objects from 1 Dm to 20 Dm",
     "description": "Decimeter examples from everyday life: palm width, books, bottles, A4 paper and doorways measured in dm, cm and meters with a size table.",
     "summary": "Real objects in decimeters, from a 1 dm palm to a 20 dm doorway.",
     "image": "/images/define.svg",
@@ -1339,12 +1339,12 @@ export const blogPosts: BlogPost[] = [
 },
 {
   "slug": "dm-to-cm-conversion-chart",
-  "title": "Dm to Cm Conversion Chart (0.1–100 dm) | Cmendm",
+  "title": "Dm to Cm Conversion Chart (0.1–100 Dm) | Cmendm",
   "h1": "Dm to Cm Conversion Chart: Decimeters to Centimeters",
   "description": "Dm to cm conversion chart from 0.1 dm to 100 dm using the exact formula cm = dm × 10, with decimal examples and product-size tips.",
   "summary": "A full dm to cm chart with the multiply-by-10 formula.",
   "image": "/images/how-it-works.svg",
-  "imageAlt": "Dm to cm conversion chart illustration",
+  "imageAlt": "Dm to Cm conversion chart illustration",
   "intro": "When a measurement is given in decimeters — common in European textbooks, aquarium gear and packaging — the fastest way to picture it is to convert to centimeters. The rule is exact: <strong>cm = dm × 10</strong>. This chart covers the values from 0.1 dm (a single centimeter) up to 100 dm (ten meters).",
   "sections": [
     {
@@ -1355,7 +1355,7 @@ export const blogPosts: BlogPost[] = [
       ]
     },
     {
-      "h": "Dm to Cm Chart: 0.1 dm to 100 dm",
+      "h": "Dm to Cm Chart: 0.1 Dm to 100 Dm",
       "paras": [
         "Scan the left column for your decimeter value and read across. The meter column helps when the size grows beyond what centimeters express comfortably."
       ],
@@ -1791,7 +1791,7 @@ export const blogPosts: BlogPost[] = [
   "description": "Dm stands for decimeter (decimetre): 0.1 meter or 10 cm. Symbol rules, spelling variants, dm vs dam vs dcm, and where the unit is used.",
   "summary": "Dm = decimeter: symbol, spelling and look-alike units.",
   "image": "/images/define.svg",
-  "imageAlt": "Decimeter abbreviation dm explained",
+  "imageAlt": "Decimeter abbreviation Dm explained",
   "intro": "<strong>Dm stands for decimeter</strong> — a metric unit of length equal to one tenth of a meter, or exactly 10 centimeters. The symbol is always written <strong>dm</strong> in lowercase, with no period and no plural “s”: 1 dm, 5 dm, 12.5 dm.",
   "sections": [
     {

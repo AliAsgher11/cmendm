@@ -8,14 +8,16 @@ export interface Tool {
 }
 const V = [0.1,0.5,1,2,5,10,15,20,25,30,40,50,60,80,100,150,200,500,1000];
 const plural = (n: string) => n === 'Foot' ? 'feet' : n === 'Inch' ? 'inches' : `${n.toLowerCase()}s`;
+// Title/heading capitalisation only (e.g. "Cm to Dm"); keyword/body/formula unit symbols stay lowercase SI (cm, dm).
+export const titleCaseKeyword = (kw: string) => kw.split(' ').map(w => w === 'to' ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 function mk(t: Partial<Tool> & Pick<Tool,'slug'|'from'|'to'|'fromName'|'toName'|'factor'|'formula'|'reverse'>): Tool {
   const kw = t.keyword ?? `${t.from} to ${t.to}`;
   const name = `${t.fromName} to ${t.toName}`;
   return {
     keyword: kw,
-    title: t.slug==='' ? 'Cm to Dm Converter | Cmendm' : `${name} Converter (${kw}) | Cmendm`,
+    title: t.slug==='' ? 'Cm to Dm Converter | Cmendm' : `${name} Converter (${titleCaseKeyword(kw)}) | Cmendm`,
     description: `Free ${kw} converter: convert ${plural(t.fromName)} to ${plural(t.toName)} instantly with the exact formula, a ${kw} conversion table and worked examples.`,
-    h1: t.slug==='' ? 'cmendm — Centimeter to Decimeter Converter' : `${name} Converter`,
+    h1: t.slug==='' ? 'Cmendm — Centimeter to Decimeter Converter' : `${name} Converter`,
     intro: `Convert ${plural(t.fromName)} (${t.from}) to ${plural(t.toName)} (${t.to}) instantly. This free ${kw} calculator uses the exact defined relationship between the units, so every result is precise.`,
     what: `The ${t.fromName.toLowerCase()} (${t.from}) and the ${t.toName.toLowerCase()} (${t.to}) are both metric units in the International System of Units (SI), built on the meter. Because the metric system works in powers of ten, converting ${kw} is a simple multiplication or division — move the decimal point and the answer is exact.`,
     example: [25, ''],
@@ -48,9 +50,9 @@ export const tools: Tool[] = [
   mk({slug:'dm-to-millimeters',from:'dm',to:'mm',fromName:'Decimeter',toName:'Millimeter',factor:100,formula:'mm = dm × 100',reverse:'dm = mm ÷ 100'}),
   mk({slug:'meters-to-cm',from:'m',to:'cm',fromName:'Meter',toName:'Centimeter',factor:100,formula:'cm = m × 100',reverse:'m = cm ÷ 100'}),
   mk({slug:'mm-to-cm',from:'mm',to:'cm',fromName:'Millimeter',toName:'Centimeter',factor:0.1,formula:'cm = mm ÷ 10',reverse:'mm = cm × 10'}),
-  mk({slug:'cm2-to-dm2',title:'CM² to DM² Converter | Square cm to dm | Cmendm',description:'Free cm² to dm² converter: square centimeters to square decimeters. 1 dm² = 100 cm², so dm² = cm² ÷ 100. Table and examples included.',from:'cm²',to:'dm²',fromName:'Square Centimeter',toName:'Square Decimeter',factor:0.01,formula:'dm² = cm² ÷ 100',reverse:'cm² = dm² × 100',
+  mk({slug:'cm2-to-dm2',title:'Cm² to Dm² Converter | Square Cm to Dm | Cmendm',description:'Free cm² to dm² converter: square centimeters to square decimeters. 1 dm² = 100 cm², so dm² = cm² ÷ 100. Table and examples included.',from:'cm²',to:'dm²',fromName:'Square Centimeter',toName:'Square Decimeter',factor:0.01,formula:'dm² = cm² ÷ 100',reverse:'cm² = dm² × 100',
     what:'Square centimeter to square decimeter conversion is for area, so the length factor of 10 is squared: 1 dm² = 100 cm². Divide square centimeters by 100 to get square decimeters — for example 250 cm² = 2.5 dm².'}),
-  mk({slug:'cm3-to-dm3',title:'CM³ to DM³ Converter | Cubic cm to dm | Cmendm',description:'Free cm³ to dm³ converter: cubic centimeters to cubic decimeters. 1 dm³ = 1000 cm³ = 1 liter. Table and examples included.',from:'cm³',to:'dm³',fromName:'Cubic Centimeter',toName:'Cubic Decimeter',factor:0.001,formula:'dm³ = cm³ ÷ 1000',reverse:'cm³ = dm³ × 1000',
+  mk({slug:'cm3-to-dm3',title:'Cm³ to Dm³ Converter | Cubic Cm to Dm | Cmendm',description:'Free cm³ to dm³ converter: cubic centimeters to cubic decimeters. 1 dm³ = 1000 cm³ = 1 liter. Table and examples included.',from:'cm³',to:'dm³',fromName:'Cubic Centimeter',toName:'Cubic Decimeter',factor:0.001,formula:'dm³ = cm³ ÷ 1000',reverse:'cm³ = dm³ × 1000',
     what:'Cubic centimeter to cubic decimeter conversion is for volume, so the length factor of 10 is cubed: 1 dm³ = 1000 cm³. Divide cubic centimeters by 1000 — for example 2500 cm³ = 2.5 dm³, which is also 2.5 liters.'}),
   mk({slug:'dm3-to-liters',from:'dm³',to:'L',fromName:'Cubic Decimeter',toName:'Liter',factor:1,formula:'L = dm³ × 1',reverse:'dm³ = L × 1',
     what:'One cubic decimeter is exactly one liter by definition in the metric system: 1 dm³ = 1 L = 1000 cm³ = 1000 mL. So a volume in dm³ has the same number in liters.'}),
@@ -64,11 +66,11 @@ export const tools: Tool[] = [
   mk({slug:'mm-to-dm',from:'mm',to:'dm',fromName:'Millimeter',toName:'Decimeter',factor:0.01,formula:'dm = mm ÷ 100',reverse:'mm = dm × 100',what:'Millimeter to decimeter conversion moves two steps up the SI metric ladder: 1 dm = 10 cm = 100 mm, so divide millimeters by 100. For example, 250 mm = 2.5 dm = 25 cm = 0.25 m.'}),
   mk({slug:'cm-to-yards',keyword:'cm to yards',from:'cm',to:'yd',fromName:'Centimeter',toName:'Yard',factor:0.01093613298,formula:'yd = cm ÷ 91.44',reverse:'cm = yd × 91.44',what:'Centimeter to yard conversion is used for fabric, sports fields and land measurement. One yard is exactly 3 feet = 36 inches = 91.44 cm (0.9144 m) by international definition, so divide centimeters by 91.44 — for example 100 cm ≈ 1.0936 yards.'}),
   mk({slug:'yards-to-cm',keyword:'yards to cm',from:'yd',to:'cm',fromName:'Yard',toName:'Centimeter',factor:91.44,formula:'cm = yd × 91.44',reverse:'yd = cm ÷ 91.44',what:'Yard to centimeter conversion multiplies yards by exactly 91.44, because 1 yard = 3 feet = 36 inches and 1 inch = 2.54 cm. For example, 2 yards = 182.88 cm = 18.288 dm = 1.8288 m.'}),
-  mk({slug:'dm2-to-cm2',title:'DM² to CM² Converter | Square dm to cm | Cmendm',description:'Free dm² to cm² converter: square decimeters to square centimeters. 1 dm² = 100 cm², so cm² = dm² × 100. Table and examples included.',from:'dm²',to:'cm²',fromName:'Square Decimeter',toName:'Square Centimeter',factor:100,formula:'cm² = dm² × 100',reverse:'dm² = cm² ÷ 100',
+  mk({slug:'dm2-to-cm2',title:'Dm² to Cm² Converter | Square Dm to Cm | Cmendm',description:'Free dm² to cm² converter: square decimeters to square centimeters. 1 dm² = 100 cm², so cm² = dm² × 100. Table and examples included.',from:'dm²',to:'cm²',fromName:'Square Decimeter',toName:'Square Centimeter',factor:100,formula:'cm² = dm² × 100',reverse:'dm² = cm² ÷ 100',
     what:'Square decimeter to square centimeter conversion is for area, so the length factor of 10 between dm and cm is squared: 1 dm² = 100 cm². Multiply square decimeters by 100 — for example 2.5 dm² = 250 cm².'}),
-  mk({slug:'m2-to-dm2',title:'M² to DM² Converter | Square m to dm | Cmendm',description:'Free m² to dm² converter: square meters to square decimeters. 1 m² = 100 dm², so dm² = m² × 100. Table and examples included.',from:'m²',to:'dm²',fromName:'Square Meter',toName:'Square Decimeter',factor:100,formula:'dm² = m² × 100',reverse:'m² = dm² ÷ 100',
+  mk({slug:'m2-to-dm2',title:'M² to Dm² Converter | Square M to Dm | Cmendm',description:'Free m² to dm² converter: square meters to square decimeters. 1 m² = 100 dm², so dm² = m² × 100. Table and examples included.',from:'m²',to:'dm²',fromName:'Square Meter',toName:'Square Decimeter',factor:100,formula:'dm² = m² × 100',reverse:'m² = dm² ÷ 100',
     what:'Square meter to square decimeter conversion is for area: since 1 m = 10 dm, the area factor is 10 squared, so 1 m² = 100 dm² = 10,000 cm². Multiply square meters by 100 — for example 1.5 m² = 150 dm².'}),
-  mk({slug:'dm2-to-m2',title:'DM² to M² Converter | Square dm to m | Cmendm',description:'Free dm² to m² converter: square decimeters to square meters. 1 m² = 100 dm², so m² = dm² ÷ 100. Table and examples included.',from:'dm²',to:'m²',fromName:'Square Decimeter',toName:'Square Meter',factor:0.01,formula:'m² = dm² ÷ 100',reverse:'dm² = m² × 100',
+  mk({slug:'dm2-to-m2',title:'Dm² to M² Converter | Square Dm to M | Cmendm',description:'Free dm² to m² converter: square decimeters to square meters. 1 m² = 100 dm², so m² = dm² ÷ 100. Table and examples included.',from:'dm²',to:'m²',fromName:'Square Decimeter',toName:'Square Meter',factor:0.01,formula:'m² = dm² ÷ 100',reverse:'dm² = m² × 100',
     what:'Square decimeter to square meter conversion is for area: since 10 dm make 1 m, the area factor is 100, so 1 dm² = 0.01 m². Divide square decimeters by 100 — for example 250 dm² = 2.5 m².'}),
   mk({slug:'liters-to-dm3',keyword:'liters to dm³',from:'L',to:'dm³',fromName:'Liter',toName:'Cubic Decimeter',factor:1,formula:'dm³ = L × 1',reverse:'L = dm³ × 1',
     what:'One liter is exactly one cubic decimeter by definition in the metric system: 1 L = 1 dm³ = 1000 cm³ = 1000 mL. So a volume in liters has the same number in dm³, which makes liters to dm³ conversion instant.'}),

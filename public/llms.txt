@@ -1,6 +1,6 @@
-# cmendm
+# Cmendm
 
-> cmendm is a free centimeter to decimeter converter (cm to dm): live calculator, formula dm = cm / 10, cm dm conversion table, and related metric converters.
+> Cmendm is a free centimeter to decimeter converter (cm to dm): live calculator, formula dm = cm / 10, cm dm conversion table, and related metric converters.
 
 Site: https://cmendm.com/
 Contact: contact@cmendm.com

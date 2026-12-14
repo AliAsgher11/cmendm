@@ -1,6 +1,6 @@
 {
-  "name": "cmendm \u2014 Cm to Dm Converter",
-  "short_name": "cmendm",
+  "name": "Cmendm \u2014 Cm to Dm Converter",
+  "short_name": "Cmendm",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0b1220",

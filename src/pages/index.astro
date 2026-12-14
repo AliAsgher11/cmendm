@@ -6,7 +6,7 @@ import { locales } from '../i18n/locales';
 const tool = tools[0];
 const site = Astro.site!.toString().replace(/\/$/,'');
 const alternates = [...locales.map(l=>({lang:l.code,href:l.code==='en'?`${site}/`:`${site}/${l.code}/`})),{lang:'x-default',href:`${site}/`}];
-const jsonLd=[{'@type':'WebApplication','@id':`${site}/#app`,name:'cmendm CM to DM Converter',url:`${site}/`,applicationCategory:'UtilitiesApplication',operatingSystem:'Any',offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}},{'@type':'FAQPage',mainEntity:faqsFor(tool).map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))}];
+const jsonLd=[{'@type':'WebApplication','@id':`${site}/#app`,name:'Cmendm Cm to Dm Converter',url:`${site}/`,applicationCategory:'UtilitiesApplication',operatingSystem:'Any',offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}},{'@type':'FAQPage',mainEntity:faqsFor(tool).map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))}];
 ---
 <Base title={tool.title} description={tool.description} path="/" jsonLd={jsonLd} alternates={alternates}>
   <Converter tool={tool} h1="Cmendm" />

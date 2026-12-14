@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import { tools, toolPath } from '../data/tools';
 import { locales } from '../i18n/locales';
 ---
-<Base title="Sitemap — All Metric Converters | cmendm" description="Every cmendm page: centimeter to decimeter converter, dm to cm, cm to meters and all related metric calculators, plus site pages." path="/sitemap/">
+<Base title="Sitemap — All Metric Converters | Cmendm" description="Every Cmendm page: centimeter to decimeter converter, dm to cm, cm to meters and all related metric calculators, plus site pages." path="/sitemap/">
   <h1>Sitemap</h1>
   <p>Every converter and page on cmendm.</p>
   <h2>Metric converters</h2>
@@ -12,7 +12,7 @@ import { locales } from '../i18n/locales';
   </ul>
   <h2>Homepage languages</h2>
   <ul class="clean">
-    {locales.map(l => <li><a href={l.code==='en'?'/':`/${l.code}/`}>cm to dm converter — {l.name}</a></li>)}
+    {locales.map(l => <li><a href={l.code==='en'?'/':`/${l.code}/`}>Cm to Dm converter — {l.name}</a></li>)}
   </ul>
   <h2>Site pages</h2>
   <ul class="clean">

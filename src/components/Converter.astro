@@ -1,5 +1,5 @@
 ---
-import { tools, toolPath, fmt, faqsFor, type Tool } from '../data/tools';
+import { tools, toolPath, fmt, faqsFor, titleCaseKeyword, type Tool } from '../data/tools';
 interface Props { tool: Tool; h1?: string; intro?: string; subtitle?: string; }
 const { tool, h1, intro, subtitle } = Astro.props;
 const related = tools.filter(t => t.slug !== tool.slug);
@@ -40,7 +40,7 @@ const uid = tool.slug || 'home';
 <p>{tool.fromName} to {tool.toName} conversion comes up in school maths, science labs, sewing, furniture sizing and everyday metric measurement. The units follow the metric ladder (mm, cm, dm, m, km) defined by the International System of Units (SI), with conversion factors documented by NIST, so the result is exact rather than estimated.</p>
 <p>One caution: the factor of 10 between centimeters and decimeters applies to length only. For area the factor is squared (1 dm² = 100 cm²) and for volume it is cubed (1 dm³ = 1000 cm³ = 1 liter) — use the square and cubic converters below for those.</p>
 
-<h2>{tool.keyword.charAt(0).toUpperCase()+tool.keyword.slice(1)} Conversion Table</h2>
+<h2>{titleCaseKeyword(tool.keyword)} Conversion Table</h2>
 <table>
   <thead><tr><th>{tool.fromName} ({tool.from})</th><th>{tool.toName} ({tool.to})</th></tr></thead>
   <tbody>
