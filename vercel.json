@@ -416,6 +416,16 @@
       "permanent": true
     },
     {
+      "source": "/cmd",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cmd/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/cmd/:path*",
       "destination": "/",
       "permanent": true
