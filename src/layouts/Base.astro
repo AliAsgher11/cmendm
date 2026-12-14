@@ -223,7 +223,7 @@ const graph = {
           </div>
           <div>
             <p class="fhead">Language</p>
-            <div class="langs">
+            <div class="langs notranslate" translate="no">
               {locales.map((l) => (
                 <a href={l.code === 'en' ? '/' : `/${l.code}/`} aria-label={l.name} title={l.name} class={lang === l.code ? 'active' : undefined}>{l.code.toUpperCase()}</a>
               ))}
