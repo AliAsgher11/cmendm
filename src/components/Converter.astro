@@ -58,7 +58,7 @@ const uid = tool.slug || 'home';
   ))}
 </div>
 
-<h2>Frequently Asked Questions</h2>
+<h2 id="faq">Frequently Asked Questions</h2>
 {faqsFor(tool).map(f => (
   <details class="faq"><summary>{f.q}</summary><p>{f.a}</p></details>
 ))}
@@ -69,10 +69,10 @@ const uid = tool.slug || 'home';
   .calc label{flex:1;min-width:200px;color:var(--muted);font-size:.92rem;font-weight:600}
   .calc input{width:100%;margin-top:6px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--code-bg);color:var(--text);font-size:1.25rem}
   .calc input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent);box-shadow:0 0 0 4px rgba(77,163,255,.16)}
-  .swap{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04122b;border:0;border-radius:10px;width:48px;height:52px;font-size:1.3rem;font-weight:800;cursor:pointer;transition:transform .15s ease,filter .15s ease;box-shadow:0 8px 20px rgba(56,224,176,.22)}
+  .swap{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent);border:0;border-radius:10px;width:48px;height:52px;font-size:1.3rem;font-weight:800;cursor:pointer;transition:transform .15s ease,filter .15s ease;box-shadow:0 8px 20px rgba(56,224,176,.22)}
   .swap:hover{filter:brightness(1.12);transform:translateY(-1px)}
   .swap:active{transform:translateY(0)}
-  .result{font-size:1.35rem;font-weight:700;margin:16px 0 2px;color:var(--accent2)}
+  .result{font-size:1.35rem;font-weight:700;margin:16px 0 2px;color:var(--accent-text)}
   .formula{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;margin:14px 0}
 </style>
 <script>
