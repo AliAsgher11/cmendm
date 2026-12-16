@@ -15,7 +15,7 @@ function mk(t: Partial<Tool> & Pick<Tool,'slug'|'from'|'to'|'fromName'|'toName'|
   const name = `${t.fromName} to ${t.toName}`;
   return {
     keyword: kw,
-    title: t.slug==='' ? 'Cm to Dm Converter | Cmendm' : `${name} Converter (${titleCaseKeyword(kw)}) | Cmendm`,
+    title: t.slug==='' ? 'Cm to Dm Converter - Centimeters to Decimeters Online' : `${name} Converter (${titleCaseKeyword(kw)}) | Cmendm`,
     description: `Free ${kw} converter: convert ${plural(t.fromName)} to ${plural(t.toName)} instantly with the exact formula, a ${kw} conversion table and worked examples.`,
     h1: t.slug==='' ? 'Cmendm — Centimeter to Decimeter Converter' : `${name} Converter`,
     intro: `Convert ${plural(t.fromName)} (${t.from}) to ${plural(t.toName)} (${t.to}) instantly. This free ${kw} calculator uses the exact defined relationship between the units, so every result is precise.`,
